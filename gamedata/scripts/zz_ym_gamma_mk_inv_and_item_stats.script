@@ -1,0 +1,169 @@
+------ debug vars
+local dbg_print, dbg_dump, newline
+------
+
+local _override_stats_table 
+local _updatestats 
+local _on_option_change 
+local eat_sleepiness_mul = 1
+local scale = 8750 -- scale by which to scale our last_sleep stat and the item's sleepiness stat --normally start_blur_4
+local magnitude = -1
+local eat_multiplier_2 = 1
+local sleep_script = nil
+local thirst_script = nil
+local satiety_script = nil
+
+local function init()
+
+end
+
+
+-- change how the sleep stat in an item is *displayed*
+-- does not change how much an item increases/decreases sleep stat
+function create()
+    if ish_item_stats and actor_status_sleep then
+
+        _override_stats_table = ish_item_stats.override_stats_table
+        ish_item_stats.override_stats_table = function()
+            if _override_stats_table then _override_stats_table() else return end
+            -- if _on_option_change then _on_option_change() else return end
+
+            local _booster_tble = utils_ui.stats_table["booster"]
+            local _eat_sleepiness_tbl = _booster_tble["eat_sleepiness"]
+            local _magnitude = _eat_sleepiness_tbl.magnitude
+            dbg_print("booster stats magnitude = %s", _magnitude)
+
+            local eat_sleepiness_tbl = _eat_sleepiness_tbl
+
+            eat_sleepiness_mul = zz_ym_gamma_customize_sleep.get_eat_sleepiness_mult1() or 1
+            scale = zz_ym_gamma_customize_sleep.get_sleep_normal_scale() or 1
+            magnitude = (-100 * eat_sleepiness_mul / scale) or -1
+
+            -- dbg_print("eat_multiplier_2 = %s", actor_status_sleep.get_eat_multiplier_2() or -1)
+            -- local eat_multiplier_2 = ui_mcm.get("banjajis_realistic_bodily_needs/sleep_eat_multiplier_2") or -1
+            -- dbg_print("direct from mcm eat_multiplier_2 = %s", eat_multiplier_2)
+
+            -- actor_status_sleep.set_eat_multiplier_2(eat_multiplier_2)
+            -- dbg_print("overwrite eat_multiplier_2 = %s", actor_status_sleep.get_eat_multiplier_2() or -1)
+
+            dbg_print("eat_sleepiness_mul = %s", eat_sleepiness_mul)
+            dbg_print("start_blur_4  = %s", scale)
+            dbg_print("new booster stats magnitude = %s", magnitude)
+
+            eat_sleepiness_tbl.magnitude = magnitude
+            utils_ui.stats_table["booster"]["eat_sleepiness"] = eat_sleepiness_tbl
+        end
+
+        -- ish_item_stats.override_stats_table()
+    end
+end
+
+
+function destroy()
+    if ish_item_stats then
+        ish_item_stats.override_stats_table = _override_stats_table
+    end
+end
+
+
+function create2()
+--[[
+
+    ui_inventory.script
+
+	-- Sleep bar
+	local sleep = actor_status_sleep.get_last_sleep()
+	local sleep_red_icon = actor_status_sleep.get_sleep_blur_4()
+	sleep = sleep_red_icon - sleep
+	sleep = (sleep / sleep_red_icon)
+--	self.stat["sleep"].bar:SetProgressPos( clamp( sleep, 0, 0.185))
+	self.stat["sleep"].text:SetText(strformat("%s%s", math.floor(clamp( sleep, 0, 1) * 100), perc))
+--]]
+
+    local perc = "%"
+
+
+    _updatestats = ui_inventory.UIInventory.UpdateStats
+    function ui_inventory.UIInventory:UpdateStats ()
+        _updatestats(self)
+
+        -- Sleep bar
+        -- local sleep = sleep_script.get_last_sleep()
+        -- local sleep_scale = sleep_script.get_sleep_normal_scale()
+        local sleep_percent = sleep_script.get_last_sleep_normal()
+        local display_sleep = sleep_percent / 100
+        -- decimal = 1 - decimal
+    
+        -- sleep = sleep_scale - sleep
+        -- sleep = (sleep / sleep_scale)
+        --	self.stat["sleep"].bar:SetProgressPos( clamp( sleep, 0, 0.185))
+        self.stat["sleep"].text:SetText(strformat("%s%s", math.floor(clamp(display_sleep, 0, 1) * 100), perc))
+        -- self.stat["sleep"].text:SetText(strformat("%s%s", sleep, perc))
+    end
+end
+
+
+local function init()
+    -- _updatestats()
+    create()
+    create2()
+end
+
+
+function on_console_execute(cmd)
+    if cmd == "g_game_difficulty" then
+        -- actor_stat
+    end
+end
+
+
+
+-- Banjaji patch only
+-- if actor_status_sleep and actor_status_sleep.on_option_change then
+--     -- _on_option_change = actor_status_sleep.on_option_change
+--     _on_option_change = actor_status_sleep.on_option_change
+--     actor_status_sleep.on_option_change = function()
+--         dbg_print("on option change")
+--         _on_option_change()
+--         create()
+--     end
+-- end
+
+
+function on_game_start()
+    _override_stats_table = ish_item_stats.override_stats_table
+    _updatestats = ui_inventory.UIInventory.UpdateStats
+
+    if ish_item_stats then
+        -- RegisterScriptCallback("on_console_execute", on_console_execute)
+
+        -- RegisterScriptCallback("actor_on_first_update", destroy()) -- Load MCM settings at the start of session
+    end
+
+    if ui_inventory then
+        RegisterScriptCallback("actor_on_first_update", init()) -- Load MCM settings at the start of session
+    end
+    if zz_ym_gamma_customize_sleep then sleep_script = zz_ym_gamma_customize_sleep end
+end
+--#region debug
+-- MCM option to enable per mod debugging
+local DEBUG = true
+
+dbg_print = function(msg,...)
+    if not ym_debug then return end
+
+    ym_debug.set_modname("Banjajis sleep GAMMA Patch")
+    ym_debug.dbg_print(msg,...)
+end
+
+dbg_dump = function(o)
+    if not ym_debug then return end
+
+    return ym_debug.dbg_dump(o)
+end
+
+newline = function ()
+    if not ym_debug then return end
+    ym_debug.dbg_newline()
+end
+--#endregion

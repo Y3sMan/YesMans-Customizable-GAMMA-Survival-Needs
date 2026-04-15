@@ -1,0 +1,250 @@
+--#region ----------------------------------------
+-- DEBUG
+----------------------------------------
+local modname = "Test Customize GAMMA Needs"
+
+local function print_table (tbl, indent)
+    local g_type = type
+    if not indent then
+        indent = 0
+    end
+
+    utils_data.debug_write(string.rep(" ", indent) .. "{")
+
+    indent = indent + 2
+
+    if (g_type(tbl) == "userdata") then        
+        utils_data.debug_write("<userdata>,\n")
+    else
+        for k, v in pairs(tbl) do
+            local toprint = string.rep(" ", indent)
+
+            if (g_type(k) == "number") then
+                toprint = toprint .. "[" .. k .. "] = "
+            elseif (g_type(k) == "string") then
+                toprint = toprint  .. k ..  " = "
+            end
+
+            if (g_type(v) == "number") then
+                utils_data.debug_write(toprint .. v .. ",")
+            elseif (g_type(v) == "string") then
+                utils_data.debug_write(toprint .. "\"" .. v .. "\",")
+            elseif (g_type(v) == "table") then
+                utils_data.debug_write(toprint)
+                print_table(v, indent + 2)
+            else
+                utils_data.debug_write(toprint .. "\"" .. tostring(v) .. "\",")
+            end
+        end
+    end
+
+    utils_data.debug_write(string.rep(" ", indent-2) .. "}")
+end
+
+-- Flattens a table of any nested status into a single string
+local function dump_table(o)
+   if type(o) == 'table' then
+      local s = '{ '
+      for k,v in pairs(o) do
+         if type(k) ~= 'number' then k = '"'..k..'"' end
+         s = s .. '['..k..'] = ' .. dbg_dump(v) .. ','
+      end
+      return s .. '} '
+   else
+      return tostring(o)
+   end
+end
+
+
+local function log(log_type, output)
+    if not output then
+        utils_data.debug_write("[" .. modname .. "] "..log_type..": ".."(nil)")
+    elseif (type(output) == "table") then
+        utils_data.debug_write("[" .. modname .. "] "..log_type..": ")
+        print_table(output)
+    else
+        utils_data.debug_write("[" .. modname .. "] "..log_type..": "..output)
+    end
+end
+
+function debug(output)
+    log("DEBUG", output)
+end
+
+function info(output)
+    log("INFO ", output)
+end
+
+function warn(output)
+    log("WARN ", output)
+end
+
+function error(output)
+    log("ERROR", output)
+end
+
+function debug_tip(text, delay)
+    debug(text)
+
+    if not soulslike_mcm.show_debug_tips() then
+        return
+    end
+
+    local text = "[" .. modname .. "] "..tostring(text)
+
+    if not db.actor then
+        return
+    end
+    
+    local ico = "ui_inGame2_Dengi_otdani"
+    local text_color = utils_xml.get_color("pda_white")
+
+    text = text_color .. text
+
+    if delay == nil then
+        delay = 6000
+    end
+
+    news_manager.send_tip(db.actor, text, nil, ico, delay)
+end
+--#endregion------------------------------------------------------------------
+
+---
+---
+local needs_script = nil
+
+function test_print(functor)
+    if not needs_script then return end
+
+    local norm_funct = functor .. "_normal"
+    local func_name = string(functor)
+
+    if needs_script.functor then 
+        local units = needs_script.functor()
+        local norm = needs_script.norm_functor()
+
+        printf(func_name .. " = " .. units)
+        printf(func_name .. "_normal = " .. norm)
+    end
+end
+
+
+function test_sleep_getters()
+    local tests = {}
+    if not needs_script then return end
+
+    local getters = {}
+    getters.get_up_sleep = needs_script.get_up_sleep()
+    getters.get_in_hour = needs_script.get_in_hour()
+    getters.get_last_sleep = needs_script.get_last_sleep()
+    getters.get_blur_1 = needs_script.get_blur_1()
+    getters.get_blur_2 = needs_script.get_blur_2()
+    getters.get_blur_3 = needs_script.get_blur_3()
+    getters.get_blur_4 = needs_script.get_blur_4()
+    getters.get_force_1 = needs_script.get_force_1()
+    getters.get_force_slp = needs_script.get_force_slp()
+    getters.get_sleep_chk = needs_script.get_sleep_chk()
+    getters.get_itn_mul = needs_script.get_itn_mul()
+    getters.get_eat_sleepiness_mult1 = needs_script.get_eat_sleepiness_mult1()
+    getters.get_eat_sleepiness_mult2 = needs_script.get_eat_sleepiness_mult2()
+    getters.get_allow_sleep = needs_script.get_allow_sleep()
+ 
+    debug("GETTERS:")
+    print_table(getters)
+
+    local defaults = {}
+    defaults.get_default_up_sleep = needs_script.get_default_up_sleep()
+    defaults.get_default_in_hour = needs_script.get_default_in_hour()
+    defaults.get_default_start_blur_1 = needs_script.get_default_start_blur_1()
+    defaults.get_default_start_blur_2 = needs_script.get_default_start_blur_2()
+    defaults.get_default_start_blur_3 = needs_script.get_default_start_blur_3()
+    defaults.get_default_start_blur_4 = needs_script.get_default_start_blur_4()
+    defaults.get_default_force_1 = needs_script.get_default_force_1()
+    defaults.get_default_force_slp = needs_script.get_default_force_slp()
+    defaults.get_default_sleep_chk = needs_script.get_default_sleep_chk()
+    defaults.get_default_itn_mul = needs_script.get_default_itn_mul()
+    defaults.get_default_eat_sleepiness_mult1 = needs_script.get_default_eat_sleepiness_mult1()
+    defaults.get_default_eat_sleepiness_mult2 = needs_script.get_default_eat_sleepiness_mult2()
+    defaults.get_default_allow_sleep = needs_script.get_default_allow_sleep()
+    defaults.get_default_sleep_chk_per_hr = needs_script.get_default_sleep_chk_per_hr()
+    defaults.get_default_up_sleep_per_hr = needs_script.get_default_up_sleep_per_hr()
+
+    debug("Defaults:")
+    print_table(defaults)
+
+    local rates = {}
+    rates.get_sleep_chk_per_hr = needs_script.get_sleep_chk_per_hr()
+    rates.get_up_sleep_per_hr = needs_script.get_up_sleep_per_hr()
+    rates.get_up_sleep_per_hr_normal = needs_script.get_up_sleep_per_hr_normal()
+    debug("RATES:")
+    print_table(rates)
+
+    local normals = {}
+    normals.get_sleep_normal_scale = needs_script.get_sleep_normal_scale()
+    normals.get_last_sleep_normal = needs_script.get_last_sleep_normal()
+    normals.get_in_hour_normal = needs_script.get_in_hour_normal()
+    normals.get_allow_sleep_normal = needs_script.get_allow_sleep_normal()
+    normals.get_blur_1_normal = needs_script.get_blur_1_normal()
+    normals.get_blur_2_normal = needs_script.get_blur_2_normal()
+    normals.get_blur_3_normal = needs_script.get_blur_3_normal()
+    normals.get_blur_4_normal = needs_script.get_blur_4_normal()
+
+    debug("NORMALS:")
+    print_table(normals)
+end
+
+function test_sleep_setters()
+    needs_script.set_last_sleep(1253)
+    needs_script.set_up_sleep(69)
+    needs_script.set_in_hour(400)
+    needs_script.set_blur_1(3000)
+    needs_script.set_blur_2(5000)
+    needs_script.set_blur_3(6000)
+    needs_script.set_blur_4(7000)
+    needs_script.set_force_1(8600)
+    needs_script.set_force_2(9999)
+    -- needs_script.set_sleep_chk()
+    -- needs_script.set_up_sleep_per_hr(400)
+    -- needs_script.set_sleep_normal_scale(9999)
+    needs_script.set_itn_mul(0.01)
+    needs_script.set_eat_sleepiness_mult1(1000)
+    needs_script.set_eat_sleepiness_mult2(2)
+    -- needs_script.set_eat_sleepiness_mult_total()
+    needs_script.set_allow_sleep_units(1000)
+
+    test_sleep_getters()
+end
+
+function test_sleep_misc_funcs()
+    -- needs_script.advance_sleep_by_hour
+    -- needs_script.convert_sleep_percent_to_raw
+    -- needs_script.change_sleep_normalized
+end
+
+function test_sleep_setters_normals()
+    -- needs_script.set_last_sleep_normal()
+    -- needs_script.set_in_hour_normal()
+    -- needs_script.set_blur_1_normal()
+    -- needs_script.set_blur_2_normal()
+    -- needs_script.set_blur_3_normal()
+    -- needs_script.set_blur_4_normal()
+    -- needs_script.set_force_1_normal()
+    -- needs_script.set_force_2_normal()
+    -- needs_script.set_allow_sleep_units()
+    -- needs_script.set_allow_sleep_normal()
+    -- needs_script.set_up_sleep_per_hr_normal()
+
+end
+
+
+local function first_update()
+    -- test_sleep()
+end
+
+
+function on_game_start()
+    needs_script = zz_ym_gamma_customize_sleep
+	RegisterScriptCallback("actor_on_first_update", first_update)
+end
+
+

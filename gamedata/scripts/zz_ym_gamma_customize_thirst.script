@@ -1,0 +1,208 @@
+
+--[[
+    A basic monkey patch for GAMMA's actor_status_thirst and Sleep Balance that unlocalizes actor_status_thirst's local vars
+    and exports them using belows global funcs
+    Also has setter functions to change those vars
+--]]
+
+--#region Defaults 
+-- These defaults are based on 0.9.4 of GAMMA and its Sleep Balance addon
+local default_up_drink				= 30 -- step
+local default_in_hour				= 600 -- amount increased every sleep hour
+local default_start_blur_1 			= 2000 -- value at which gray indicator appear
+local default_start_blur_2 			= 4000 -- value at which yellow indicator appear
+local default_start_blur_3 			= 6000 -- value at which orange indicator appear
+local default_start_blur_4 			= 8000 -- value at which red indicator appear
+local default_force 				= 9000 -- value at which player is forced to sleep
+local default_force_slp				= 10001
+
+local default_drink_chk				= 300 -- amount of in-game seconds where indicator value increase
+local default_itn_mul 				= 0.001
+local default_eat_thirstiness_mul	= 1000
+local default_pwr_rate,rng_factor 	= -0.00010, 0.08
+local default_caff_max				= 3
+local default_die_chance 			= 5
+--#endregion
+
+--#region getters
+
+-- get last_drink
+-- already defined in actor_status_thirst
+function get_last_drink()
+    return actor_status_thirst.get_last_drink() or 0
+end
+
+-- get start_blur
+function get_blur_1()
+    return actor_status_thirst.start_blur_1 or 0
+end
+
+function get_blur_2()
+    return actor_status_thirst.start_blur_2 or 0
+end
+
+function get_blur_3()
+    return actor_status_thirst.start_blur_3 or 0
+end
+
+function get_blur_4()
+    return actor_status_thirst.start_blur_4 or 0
+end
+
+-- get force drink
+function get_force_1()
+    return actor_status_thirst.force or 0
+end
+
+function get_force_2()
+    return actor_status_thirst.force_slp or 0
+end
+
+-- get drink check 
+function get_drink_chk()
+    return actor_status_thirst.drink_chk or 0
+end
+
+-- get item mult
+
+function get_itn_mul()
+    return actor_status_thirst.itn_mul or 0
+end
+
+function get_eat_thirstiness_mul()
+    return actor_status_thirst.eat_thirstiness_mul or 0
+end
+
+
+--#region get defaults
+
+
+function get_default_up_drink()
+    return default_up_drink or 0
+end
+
+function get_default_in_hour()
+    return default_in_hour or 0
+end
+
+-- get start_blur
+function get_default_start_blur_1()
+    return default_start_blur_1 or 0
+end
+
+function get_default_start_blur_2()
+    return default_start_blur_2 or 0
+end
+
+function get_default_start_blur_3()
+    return default_start_blur_3 or 0
+end
+
+function get_default_start_blur_4()
+    return default_start_blur_4 or 0
+end
+
+-- get force drink
+function get_default_force_1()
+    return default_force or 0
+end
+
+function get_default_force_slp()
+    return default_force_slp or 0
+end
+
+-- get drink check 
+function get_default_drink_chk()
+    return default_drink_chk or 0
+end
+
+-- get item mult
+
+function get_default_itn_mul()
+    return default_itn_mul or 0
+end
+
+function get_default_eat_thirstiness_mul()
+    return default_eat_thirstiness_mul or 0
+end
+
+function get_default_pwr_rate()
+    return default_pwr_rate or 0
+end
+
+function get_default_rng_factor()
+    return default_rng_factor or 0
+end
+
+function get_default_caff_max()
+    return default_caff_max or 0
+end
+
+function get_default_die_chance()
+    return default_die_chance or 0
+end
+
+--#endregion
+
+--#endregion
+
+--#region setters
+
+
+-- set last_drink
+-- already defined in actor_status_thirst
+function set_last_drink(new_last_drink)
+    actor_status_thirst.last_drink = new_last_drink
+end
+
+-- set start_blur
+function set_blur_1(new_blur_1)
+    actor_status_thirst.start_blur_1 = new_blur_1
+end
+
+function set_blur_2(new_blur_2)
+    actor_status_thirst.start_blur_2 = new_blur_2
+end
+
+function set_blur_3(new_blur_3)
+    actor_status_thirst.start_blur_3 = new_blur_3
+end
+
+function set_blur_4(new_blur_4)
+    actor_status_thirst.start_blur_4 = new_blur_4
+end
+
+-- set force drink
+function set_force_1(new_force_1)
+    actor_status_thirst.force = new_force_1
+end
+
+function set_force_2(new_force_2)
+    actor_status_thirst.force_slp = new_force_2
+end
+
+-- set drink check 
+function set_drink_chk(new_drink_chk)
+    actor_status_thirst.drink_chk = new_drink_chk
+end
+
+-- set item mult
+
+function set_itn_mul(new_itn_mul)
+    actor_status_thirst.itn_mul = new_itn_mul
+end
+
+function set_eat_thirstiness_mul(new_eat_thirstiness_mul)
+    actor_status_thirst.eat_thirstiness_mul = new_eat_thirstiness_mul
+end
+
+
+
+--#endregion
+
+--#region increasers
+--[[
+    Increase this need by a normalized percent value (i.e. "increase thirst by 25%", etc.)
+--]]
+
+--#endregion
