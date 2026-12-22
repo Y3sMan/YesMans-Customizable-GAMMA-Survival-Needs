@@ -7,31 +7,37 @@
 -- By: TKCrits
 -- Addon: Immersive Sleep v1.0.1b
 
-local last_sleep, last_sleep_chk, pwr_chk
-local feature_state
+-- Updated: 12/22/2026
+-- By: Y3sMan
+-- Customizable Survivale Needs
+
+last_sleep = nil
+last_sleep_chk = nil
+pwr_chk = nil
+feature_state = nil
 
 -- Default 27. Runs 192 times for 16 hours. Adding up to 5184.
-local up_sleep				= 30 -- step
+up_sleep				= 30 -- step
 
 -- Default 1400. 625 will be for perfect 8 hour sleep, 
 -- 510 = 4080, because the zone is not the most comfortable.
 -- Food also increases sleepiness.
 -- Should look into how bedrolls can improve sleep
-local in_hour				= 750-- amount decreased every sleep hour
+in_hour				= 750-- amount decreased every sleep hour
 
-local start_blur_1 			= 5000 -- value at which gray indicator appear
-local start_blur_2 			= 6250 -- value at which yellow indicator appear
-local start_blur_3 			= 7500 -- value at which orange indicator appear
-local start_blur_4 			= 8750 -- value at which red indicator appear
-local force 				= 9000 -- value at which player is forced to sleep
-local force_slp				= 10001
+start_blur_1 			= 5000 -- value at which gray indicator appear
+start_blur_2 			= 6250 -- value at which yellow indicator appear
+start_blur_3 			= 7500 -- value at which orange indicator appear
+start_blur_4 			= 8750 -- value at which red indicator appear
+force 				= 9000 -- value at which player is forced to sleep
+force_slp				= 10001
 
-local sleep_chk				= 300 -- amount of in-game seconds where indicator value increase
-local itn_mul 				= 0.001
-local eat_sleepiness_mul	= 2000
-local pwr_rate,rng_factor 	= -0.00010, 0.08
+sleep_chk				= 300 -- amount of in-game seconds where indicator value increase
+itn_mul 				= 0.001
+eat_sleepiness_mul	= 2000
+pwr_rate,rng_factor 	= -0.00010, 0.08
 
-local comfy 				= 0
+comfy 				= 0
 	
 function create()
 	printdbg("- Sleep deprivation | Enabled")
