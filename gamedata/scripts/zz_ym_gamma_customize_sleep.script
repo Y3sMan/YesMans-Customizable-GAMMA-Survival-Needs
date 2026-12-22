@@ -360,7 +360,7 @@ end
     --#region normalized getters
 
 -- scale used to normalize last_sleep
--- for ( 1 - (last_sleep/start_blur_4)) = 0.80 sleep stat-- that kinda thing
+-- for ( 1 - (last_sleep/normal_scale)) = 0.80 sleep stat-- that kinda thing
 function get_sleep_normal_scale()
     return normal_scale
 end
