@@ -8,100 +8,48 @@ assert(zz_ym_gamma_customize_sleep, "\n\n"..
 
 local mcm_keybinds = ui_mcm and ui_mcm.key_hold
 
-script_name = "zz_ym_gamma_custom_needs_mcm"
+local modname = "customize_gamma_needs"
 
-options = {
-    id = "gamma_needs",
-    sh = true,
-    gr = {
-        { id = "sleep_tab", sh = true, gr = 
-            {
-                -- all *normal* options take settings as PERCENTS
-                { id = "sleep_page", type = "title", text = "GAMMA Sleep TITLE", align = "c"},
-                -- { id = "up_sleep", type = "track", val = 2, min = 0.00, max = 25.00, step = 0.01, def = 4.80},
-                { id = "up_sleep_per_hr_normal", type = "track", val = 2, min = 0.00, max = 25.00, step = 0.01, def = 4.80},
-                { id = "allow_sleep_normal", type = "track", val = 2, min = 1.00, max = 100.00, step = 1.00, def = 90.00},
-                { id = "in_hour_normal", type = "track", val = 2, min = 0.01, max = 25.00, step = 0.01, def = 5.83},
-                { id = "start_blur_1_normal", type = "track", val = 2, min = 1.00, max = 100.00, step = 1.00, def = 65.00},
-                { id = "start_blur_2_normal", type = "track", val = 2, min = 2.00, max = 100.00, step = 1.00, def = 65.00},
-                { id = "start_blur_3_normal", type = "track", val = 2, min = 3.00, max = 100.00, step = 1.00, def = 65.00},
-                { id = "start_blur_4_normal", type = "track", val = 2, min = 4.00, max = 200.00, step = 1.00, def = 65.00},
-                { id = "force_1_normal", type = "track", val = 2, min = 1.00, max = 200.00, step = 1.00, def = 103.00},
-                { id = "allow_sleep_threshold_normal", type = "track", val = 2, min = 0.00, max = 100.00, step = 1.00, def = 90.00},
-                { id = "food_eat_sleep_mult2_normal", type = "track", val = 2, min = 0.00, max = 5.00, step = 0.01, def = 1.00},
+defaults = {}
+options = {}
 
-            }
-        },
-
-
-        { id = "thirst_tab", sh = true, gr = 
-            {
-                { id = "thirst_page", type = "title", text = "GAMMA Thirst TITLE", align = "c"},
-
-            }
-        }
-    }
-}
-
-function load_defaults()
-	local t = {}
-	for i, v in ipairs(options.gr) do
-		if v.def ~= nil then
-			t[v.id] = v.def
-		end
-	end
-	return t
-end
-
-settings = load_defaults()
-
-function load_settings()
-	settings = load_defaults()
-	if ui_mcm then
-		for k, v in pairs(settings) do
-			settings[k] = ui_mcm.get("gamma_needs/" .. k)
-		end
-	end
-	return settings
-end
-
-
-
-local sleep_script = zz_ym_gamma_customize_sleep
-
-function set_settings()
-    settings = load_settings()
-    if settings then
-    --    sleep_script.set_up_sleep_per_hr_normal(settings.up_sleep_per_hr_normal)
-    --    sleep_script.set_allow_sleep_normal(settings.allow_sleep_normal)
-    --    sleep_script.set_in_hour_normal(settings.in_hour_normal)
-    --    sleep_script.set_blur_1_normal(settings.start_blur_1_normal)
-    --    sleep_script.set_blur_2_normal(settings.start_blur_2_normal)
-    --    sleep_script.set_blur_3_normal(settings.start_blur_3_normal)
-    --    sleep_script.set_blur_4_normal(settings.start_blur_4_normal)
-    --    sleep_script.set_force_1_normal(settings.force_1_normal)
-    --    sleep_script.set_allow_sleep_normal(settings.allow_sleep_threshold_normal)
-    --    sleep_script.set_eat_sleepiness_mult_total(nil, settings.food_eat_sleep_mult2_normal)
+function get_config(key)
+    if ui_mcm then
+        return ui_mcm.get(modname .. "/" .. key)
+    else
+        return defaults[key]
     end
 end
 
-
-
--- for exporting
-function get_mcm_options()
-    return options
-end
-
 function on_mcm_load()
+    options = {
+        id = modname,
+        gr = { },
+    }
+
+    local general = {
+        id = "general",
+        sh = true,
+        gr = {
+            {
+                id = "title",
+                type = "slide",
+                link = "ui_options_slider_economy_diff",
+                text = "ui_mcm_" .. modname .. "_title",
+                size = { 512, 50 },
+                spacing = 20
+            },
+            { id = "title_desc", type = "desc", text = "ui_mcm_" .. modname .. "_title_desc" },
+            {
+                id = "",
+                type = "key_bind",
+                val = 2,
+                def = defaults.keybind
+            },
+        }
+    }
+
+    options.gr[#options.gr+1] = general
+
     return options
-end
-
-function on_option_change(mcm)
-end
-
-function on_game_start()
-    sleep_script = zz_ym_gamma_customize_sleep
-    RegisterScriptCallback("on_option_change", set_settings)
-    RegisterScriptCallback("actor_on_first_update", set_settings)
-    -- on_option_change(mcm_keybinds)
 end
