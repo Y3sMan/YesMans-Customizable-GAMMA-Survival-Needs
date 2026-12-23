@@ -453,15 +453,12 @@ function set_up_sleep_per_hr(new_up_sleep_per_hr)
 
 	-- also keep regular up_sleep up-to-date
 	--[[
-        sleep_chk_per_hr = 300 / 3600 = 0.08333 
-        up_sleep_per_hr = up_sleep / sleep_chk_per_hr = 35 / 0.08333
-            = 420
-
-        up_sleep = up_sleep_per_hr * sleep_chk_per_hr = 420 * 0.0833 
-            ~= 35
+        up_sleep_per_hr = up_sleep * sleep_chk_per_hr
+        --> 
+        up_sleep = up_sleep_per_hr / sleep_chk_per_hr
     --]]
 	local slp_chk_per_hr = get_sleep_chk_per_hr() or 1
-	local new_up_sleep = (new_up_sleep_per_hr * slp_chk_per_hr)
+	local new_up_sleep = (new_up_sleep_per_hr / slp_chk_per_hr)
 	set_up_sleep(new_up_sleep)
 end
 
