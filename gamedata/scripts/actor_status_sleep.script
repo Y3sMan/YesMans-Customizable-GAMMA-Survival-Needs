@@ -33,6 +33,10 @@ SHOW_DBG_MSGS = true
 --#region Default variables
 --------------------------------------------
 
+FLOAT_PRECISION = 5
+FLOAT_ZERO = 0.00000
+FLOAT_100 = 100.00000
+
 -- These defaults are based on 0.9.4 of GAMMA and its Sleep Balance addon
 local default_up_sleep				= 30 -- step
 local default_in_hour				= 750 -- amount decreased every sleep hour
@@ -458,7 +462,7 @@ end
 --#endregion
 
 ------------------------------------------------
----New Helpers
+--#region New Helpers
 ---
 
 -- easy function to increase sleep stat by hour
@@ -500,9 +504,13 @@ function advance_sleep_by_hour(hours)
 end
 
 
---TODO: finish this
-function convert_sleep_percent_to_raw()
-
+---Convert sleep_percent into raw last_sleep units
+---
+---Switches from 100% - 0% into 0units - 10,000units
+---@param sleep_percent number 
+function convert_sleep_percent_to_raw(sleep_percent)
+	local sleep_units = (1 - (sleep_percent/100)) * get_sleep_normal_scale()
+	return sleep_units
 end
 
 
@@ -521,36 +529,29 @@ function change_sleep_normalized(percent)
             last_sleep = 1750 --> last_sleep = 3500   
     --]]
 	if percent <= -100.000 or percent >= 100.000 then return end
-    
-    --convert to decimal
-    local decimal = (percent / 100) or 0
-    if decimal > 1 or decimal < -1 or decimal == 0 then return end
+	local last_sleep_nml = get_last_sleep_normal() or -1
+	local new_last_sleep_nml, new_last_sleep
+	-- TODO: error
+	if last_sleep_nml == -1 then return end
 
-    local current_slp = get_last_sleep_normal() or -1
-    if current_slp == -1 then return end
+	debug("last_sleep_normal = %s", last_sleep_nml)
 
-    debug("current sleep = %s", current_slp)
-    -- example
-    -- percent = -0.20
+	new_last_sleep_nml = last_sleep_nml + percent
 
-    -- 0.80 - 0.20 = 0.60 -- new current sleep%
-    current_slp = current_slp + decimal
-    
-    if current_slp < 0 then
-        current_slp = 0
-    elseif current_slp > 1 then
-        current_slp = 1
-    end
+	if new_last_sleep_nml < FLOAT_ZERO then
+		new_last_sleep_nml = 0
+	elseif new_last_sleep_nml > FLOAT_100 then
+		new_last_sleep_nml = 100
+	end
 
+	-- convert to raw units
+	new_last_sleep = convert_sleep_percent_to_raw(new_last_sleep_nml)
 
-    -- 1 - 0.60 = 0.40
-    -- 0.40 * 8750 = 3500 new raw last_sleep value
-    -- 8750 is our scale, usually start_blur_4
-    local new_last_sleep = ((1 - current_slp) * get_sleep_normal_scale()) or last_sleep or 0
     last_sleep = new_last_sleep
 end
 
 
+--#endregion
 --#endregion
 
 
@@ -697,7 +698,10 @@ function get_sleep_normal_scale()
     return normal_scale
 end
 
---- Get last_sleep as a %
+---Get last_sleep as a number%
+---
+---Counts down from 100% (fully rested) to 0% (dead tired)
+---@return number: float number 0 <= x <= 100
 function get_last_sleep_normal()
     -- scale to normalize sleep stat by
     local scale = normal_scale or 1 
@@ -791,6 +795,7 @@ end
 -------------------------------------------------------------------
 -- Callbacks
 -------------------------------------------------------------------
+---everything here is unchanged
 function save_state(m_data)
 	if (USE_MARSHAL) and feature_state then
 		local sleep = {}
