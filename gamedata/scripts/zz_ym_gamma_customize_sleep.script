@@ -56,8 +56,8 @@ local default_up_sleep_per_hr = default_up_sleep * default_sleep_chk_per_hr -- d
 
 local default_normal_scale = default_start_blur_4 -- start_blur_4 is used pretty much everywhere else in GAMMA as the scale
 
-local default_up_sleep_per_hr_normal = default_up_sleep_per_hr / default_normal_scale -- 4.80 -- advance sleep stat 4.8% / hr
-local default_in_hour_normal = default_in_hour / default_normal_scale -- 8.57 % gained per hour sleeping
+local default_up_sleep_per_hr_normal = (default_up_sleep_per_hr / default_normal_scale) * 100 -- 4.80 -- advance sleep stat 4.8% / hr
+local default_in_hour_normal = (default_in_hour / default_normal_scale) * 100 -- 8.57 % gained per hour sleeping
 
 local default_allow_sleep_normal = 90.00
 local default_allow_sleep_units = (default_normal_scale * ((100.00 - default_allow_sleep_normal) / 100)) or 875
