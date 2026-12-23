@@ -664,7 +664,7 @@ function advance_sleep_by_hour(hours)
 		in_hours_awake = actor_status_sleep.get_in_hour_awake() or 0
 	else
 		-- immersive sleep patch
-		in_hours_awake = (up_sleep_per_hr * hours) or 0
+		in_hours_awake = up_sleep_per_hr or 0
 	end
 
 	local amount_sleep_to_increase = in_hours_awake * hours
