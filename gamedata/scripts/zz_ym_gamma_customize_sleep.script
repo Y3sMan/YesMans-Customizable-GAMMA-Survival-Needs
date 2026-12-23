@@ -675,8 +675,18 @@ function advance_sleep_by_hour(hours)
 	actor_status_sleep.test_blur()
 end
 
-function convert_sleep_percent_to_raw() end
+---Convert a last_sleep% into a raw last_sleep
+---@param sleep_percent number: from 0 to 100 
+---@return number: sleep_units, some float greater than 0 
+function convert_sleep_percent_to_raw(sleep_percent)
+    local sleep_units = (1 - (sleep_percent/100)) * get_sleep_normal_scale()
+    return sleep_units
+end
 
+---Change sleep stat by some percent number
+---
+---Can be negative. `Percent` will be limited from -100 to +100
+---@param percent number 
 function change_sleep_normalized(percent)
 	--[[
         percent: Float = percent amount to change sleep stat
@@ -688,35 +698,19 @@ function change_sleep_normalized(percent)
             last_sleep = 1750 --> last_sleep = 3500   
     --]]
 
-	--convert to decimal
-	local decimal = (percent / 100) or 0
-	if decimal > 1 or decimal < -1 or decimal == 0 then
-		return
-	end
+    local current_last_sleep_normal = get_last_sleep_normal()
+    new_last_sleep_normal = current_last_sleep_normal + percent
 
-	local current_slp = get_last_sleep_normal() or -1
-	if current_slp == -1 then
-		return
-	end
+    if new_last_sleep_normal < 0 then
+        new_last_sleep_normal = 0
+    elseif new_last_sleep_normal > 100 then
+        new_last_sleep_normal = 100
+    end
 
-	dbg_print("current sleep = %s", current_slp)
-	-- example
-	-- percent = -0.20
+    -- convert to raw units
+    new_last_sleep = convert_sleep_percent_to_raw(new_last_sleep_normal)
 
-	-- 0.80 - 0.20 = 0.60 -- new current sleep%
-	current_slp = current_slp + decimal
-
-	if current_slp < 0 then
-		current_slp = 0
-	elseif current_slp > 1 then
-		current_slp = 1
-	end
-
-	-- 1 - 0.60 = 0.40
-	-- 0.40 * 8750 = 3500 new raw last_sleep value
-	-- 8750 is our scale, usually start_blur_4
-	local new_last_sleep = ((1 - current_slp) * get_sleep_normal_scale()) or get_last_sleep() or 0
-	set_last_sleep(new_last_sleep)
+    set_last_sleep(new_last_sleep)
 end
 
 --#endregion
