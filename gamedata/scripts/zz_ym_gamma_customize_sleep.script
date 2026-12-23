@@ -3,121 +3,23 @@
     and exports them using belows global funcs
     Also has setter functions to change those vars
 --]]
---#region ----------------------------------------
--- DEBUG
-----------------------------------------
-local modname = "Customize GAMMA Sleep"
+--#region debug stuff
+local debug_msgs = true
 
-local function print_table (tbl, indent)
-    local g_type = type
-    if not indent then
-        indent = 0
-    end
-
-    utils_data.debug_write(string.rep(" ", indent) .. "{")
-
-    indent = indent + 2
-
-    if (g_type(tbl) == "userdata") then        
-        utils_data.debug_write("<userdata>,\n")
-    else
-        for k, v in pairs(tbl) do
-            local toprint = string.rep(" ", indent)
-
-            if (g_type(k) == "number") then
-                toprint = toprint .. "[" .. k .. "] = "
-            elseif (g_type(k) == "string") then
-                toprint = toprint  .. k ..  " = "
-            end
-
-            if (g_type(v) == "number") then
-                utils_data.debug_write(toprint .. v .. ",")
-            elseif (g_type(v) == "string") then
-                utils_data.debug_write(toprint .. "\"" .. v .. "\",")
-            elseif (g_type(v) == "table") then
-                utils_data.debug_write(toprint)
-                print_table(v, indent + 2)
-            else
-                utils_data.debug_write(toprint .. "\"" .. tostring(v) .. "\",")
-            end
-        end
-    end
-
-    utils_data.debug_write(string.rep(" ", indent-2) .. "}")
-end	
-
--- Flattens a table of any nested status into a single string
-local function dump_table(o)
-   if type(o) == 'table' then
-      local s = '{ '
-      for k,v in pairs(o) do
-         if type(k) ~= 'number' then k = '"'..k..'"' end
-         s = s .. '['..k..'] = ' .. dbg_dump(v) .. ','
-      end
-      return s .. '} '
-   else
-      return tostring(o)
-   end
+-- import all funcs from dbg
+for k, v in pairs(ym_debug) do
+	if (type(v) == "function") and not ym_debug.skip_funcs[v] then
+		this[k] = v
+	end
 end
 
+DBG_MODNAME = "YesMan's Customizable Survival Needs"
+SHOW_DBG_MSGS = true
 
-local function log(log_type, output)
-    if not output then
-        utils_data.debug_write("[" .. modname .. "] "..log_type..": ".."(nil)")
-    elseif (type(output) == "table") then
-        utils_data.debug_write("[" .. modname .. "] "..log_type..": ")
-        print_table(output)
-    else
-        utils_data.debug_write("[" .. modname .. "] "..log_type..": "..output)
-    end
-end
-
-function debug(output)
-    log("DEBUG", output)
-end
-
-function info(output)
-    log("INFO ", output)
-end
-
-function warn(output)
-    log("WARN ", output)
-end
-
-function error(output)
-    log("ERROR", output)
-end
-
-function debug_tip(text, delay)
-    debug(text)
-
-    if not soulslike_mcm.show_debug_tips() then
-        return
-    end
-
-    local text = "[" .. modname .. "] "..tostring(text)
-
-    if not db.actor then
-        return
-    end
-    
-    local ico = "ui_inGame2_Dengi_otdani"
-    local text_color = utils_xml.get_color("pda_white")
-
-    text = text_color .. text
-
-    if delay == nil then
-        delay = 6000
-    end
-
-    news_manager.send_tip(db.actor, text, nil, ico, delay)
-end
---#endregion------------------------------------------------------------------
-
-
+--#endregion
 
 --#region variables
-    --#region function declarations
+--#region function declarations
 
 get_up_sleep = nil
 get_in_hour = nil
@@ -198,16 +100,13 @@ set_allow_sleep_units = nil
 set_allow_sleep_normal = nil
 set_up_sleep_per_hr_normal = nil
 
-
-
 ------
 
 --#endregion
 
-
 -- These defaults are based on 0.9.4 of GAMMA and its Sleep Balance addon
-local default_up_sleep				= 30 -- step
-local default_in_hour				= 750 -- amount decreased every sleep hour
+local default_up_sleep = 30 -- step
+local default_in_hour = 750 -- amount decreased every sleep hour
 local default_start_blur_1 = 5000
 local default_start_blur_2 = 6250
 local default_start_blur_3 = 7500
@@ -215,8 +114,8 @@ local default_start_blur_4 = 8750
 local default_force = 9000
 local default_force_slp = 10001
 
-local default_sleep_chk          = 300
-local default_itn_mul            = 0.001
+local default_sleep_chk = 300
+local default_itn_mul = 0.001
 local default_eat_sleepiness_mult1 = 2000
 local default_eat_sleepiness_mult2 = 1
 
@@ -226,7 +125,7 @@ local default_eat_sleepiness_mult2 = 1
 local default_sleep_chk_per_hr = (3600 / default_sleep_chk) -- default 12
 
 -- How many units the sleep stat increases every game hour
-local default_up_sleep_per_hr =  default_up_sleep * default_sleep_chk_per_hr -- default 325 
+local default_up_sleep_per_hr = default_up_sleep * default_sleep_chk_per_hr -- default 325
 
 --[[ 
     "normal" functions that scale the variables of actor_status_sleep 
@@ -239,7 +138,7 @@ local default_up_sleep_per_hr =  default_up_sleep * default_sleep_chk_per_hr -- 
 
 local default_normal_scale = default_start_blur_4 -- start_blur_4 is used pretty much everywhere else in GAMMA as the scale
 
-local default_up_sleep_per_hr_normal = default_up_sleep_per_hr / default_normal_scale  -- 4.80 -- advance sleep stat 4.8% / hr 
+local default_up_sleep_per_hr_normal = default_up_sleep_per_hr / default_normal_scale -- 4.80 -- advance sleep stat 4.8% / hr
 local default_in_hour_normal = default_in_hour / default_normal_scale -- 8.57 % gained per hour sleeping
 
 local default_allow_sleep_normal = 90.00
@@ -252,9 +151,7 @@ local default_start_blur_4_normal = (1 - (default_start_blur_4 / default_normal_
 
 -- new vars
 
-
-
- -- threshold when you are allowed to sleep again. Used to be just the first blur threshold
+-- threshold when you are allowed to sleep again. Used to be just the first blur threshold
 
 local normal_scale = default_normal_scale
 local allow_sleep_normal = default_allow_sleep_normal
@@ -263,8 +160,7 @@ local allow_sleep_units = default_allow_sleep_units
 -- how many % units of sleep lost per in-game hour
 local up_sleep_per_hr_normal = default_up_sleep_per_hr_normal
 
-
-local sleep_chk_per_hr = default_sleep_chk_per_hr  
+local sleep_chk_per_hr = default_sleep_chk_per_hr
 local up_sleep_per_hr = default_up_sleep_per_hr
 local eat_sleepiness_mult2 = default_eat_sleepiness_mult2
 
@@ -273,128 +169,123 @@ local eat_sleepiness_mult2 = default_eat_sleepiness_mult2
 --#region Getters
 
 function get_up_sleep()
-    return actor_status_sleep.up_sleep or 0
+	return actor_status_sleep.up_sleep or 0
 end
 
 function get_in_hour()
-    return actor_status_sleep.in_hour or 0
+	return actor_status_sleep.in_hour or 0
 end
-
 
 -- get last_sleep
 -- already defined in actor_status_sleep
 function get_last_sleep()
-    return actor_status_sleep.get_last_sleep() or 0
+	return actor_status_sleep.get_last_sleep() or 0
 end
 
 -- get start_blur
 function get_blur_1()
-    return actor_status_sleep.start_blur_1 or 0
+	return actor_status_sleep.start_blur_1 or 0
 end
 
 function get_blur_2()
-    return actor_status_sleep.start_blur_2 or 0
+	return actor_status_sleep.start_blur_2 or 0
 end
 
 function get_blur_3()
-    return actor_status_sleep.start_blur_3 or 0
+	return actor_status_sleep.start_blur_3 or 0
 end
 
 function get_blur_4()
-    return actor_status_sleep.start_blur_4 or 0
+	return actor_status_sleep.start_blur_4 or 0
 end
 
 -- get force sleep
 function get_force_1()
-    return actor_status_sleep.force or 0
+	return actor_status_sleep.force or 0
 end
 
 function get_force_slp()
-    return actor_status_sleep.force_slp or 0
+	return actor_status_sleep.force_slp or 0
 end
 
--- get sleep check 
+-- get sleep check
 function get_sleep_chk()
-    return actor_status_sleep.sleep_chk or 0
+	return actor_status_sleep.sleep_chk or 0
 end
 
 -- get item mult
 function get_itn_mul()
-    --[[
+	--[[
         itn_mul seems to control the strength of certain ppe effects when you are very sleepy (>start_blur_3) 
     --]]
-    return actor_status_sleep.itn_mul or 0
+	return actor_status_sleep.itn_mul or 0
 end
 
 -- counterpart to the set_eat_thirstiness_mult_total
 function get_eat_sleepiness_mult1()
-    return actor_status_sleep.eat_sleepiness_mul or 0
+	return actor_status_sleep.eat_sleepiness_mul or 0
 end
 
 -- new eat_sleepiness_mul set in mcm, multiplies local eat_sleepiness_mul found in acter_status_sleep
 function get_eat_sleepiness_mult2()
-    return eat_sleepiness_mult2
+	return eat_sleepiness_mult2
 end
 
-
 function get_pwr_rate()
-    return actor_status_sleep.pwr_rate or 0
+	return actor_status_sleep.pwr_rate or 0
 end
 
 function get_rng_factor()
-    return actor_status_sleep.rng_factor or 0
+	return actor_status_sleep.rng_factor or 0
 end
 
 function get_comfy()
-    return actor_status_sleep.comfy
+	return actor_status_sleep.comfy
 end
 
 -- new getters
 function get_allow_sleep()
-    return allow_sleep_units or 0
+	return allow_sleep_units or 0
 end
-
 
 --#endregion
 
-    --#region normalized getters
+--#region normalized getters
 
 -- scale used to normalize last_sleep
 -- for ( 1 - (last_sleep/start_blur_4)) = 0.80 sleep stat-- that kinda thing
 function get_sleep_normal_scale()
-    return normal_scale
+	return normal_scale
 end
 
 -- last_sleep as a percent decimal, assuming we want it displayed as "well rested %" (i.e. fully rested, now at 100%)
 function get_last_sleep_normal()
-    -- scale to normalize sleep stat by
-    local scale = get_sleep_normal_scale() or 1 
-    local last_sleep = get_last_sleep() or 0
-    local last_sleep_normal = (1 - (last_sleep / scale)) or -1 -- should return a float of current sleep stat as a percent out of 100%
+	-- scale to normalize sleep stat by
+	local scale = get_sleep_normal_scale() or 1
+	local last_sleep = get_last_sleep() or 0
+	local last_sleep_normal = (1 - (last_sleep / scale)) or -1 -- should return a float of current sleep stat as a percent out of 100%
 
-    local last_sleep_perc = last_sleep_normal * 100
+	local last_sleep_perc = last_sleep_normal * 100
 
-    dbg_print("last_sleep = %s", last_sleep)
-    dbg_print("scale = %s", scale)
-    dbg_print("normalized sleep = %s", last_sleep_normal)
-    dbg_print("last_sleep_perc = %s", last_sleep_perc)
+	dbg_print("last_sleep = %s", last_sleep)
+	dbg_print("scale = %s", scale)
+	dbg_print("normalized sleep = %s", last_sleep_normal)
+	dbg_print("last_sleep_perc = %s", last_sleep_perc)
 
-    return last_sleep_perc or -1
+	return last_sleep_perc or -1
 end
-
-
 
 -- amount sleep% decreased every hour spent sleeping
 function get_in_hour_normal()
-    local scale = get_sleep_normal_scale() or 1
-    local in_hour = get_in_hour() or 1
-    local norm = (in_hour / scale) or 1
-    local perc = norm * 100
-    return perc or -1 
+	local scale = get_sleep_normal_scale() or 1
+	local in_hour = get_in_hour() or 1
+	local norm = (in_hour / scale) or 1
+	local perc = norm * 100
+	return perc or -1
 end
 
 function get_allow_sleep_normal()
-    --[[
+	--[[
         allow_sleep_units = 500 units
         scale = 8750 units
 
@@ -406,191 +297,187 @@ function get_allow_sleep_normal()
         return a percent
     --]]
 
-    local units = get_allow_sleep() or 1
-    local scale = get_sleep_normal_scale() or 1
+	local units = get_allow_sleep() or 1
+	local scale = get_sleep_normal_scale() or 1
 
-    local norm = ( 1 - ( units / scale)) or 1
-    local perc = norm * 100
+	local norm = (1 - (units / scale)) or 1
+	local perc = norm * 100
 
-    return perc 
+	return perc
 end
 
 function get_blur_1_normal()
-    local blur = get_blur_1() or 1
-    local scale = get_sleep_normal_scale() or 1
-    local norm = (blur / scale) or 1
-    local perc = ((1 - norm) * 100) or 1
+	local blur = get_blur_1() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local norm = (blur / scale) or 1
+	local perc = ((1 - norm) * 100) or 1
 
-    return perc or -1
+	return perc or -1
 end
 
-
 function get_blur_2_normal()
-    local blur = get_blur_2() or 1
-    local scale = get_sleep_normal_scale() or 1
-    local norm = (blur / scale) or 1
-    local perc = ((1 - norm) * 100) or 1
+	local blur = get_blur_2() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local norm = (blur / scale) or 1
+	local perc = ((1 - norm) * 100) or 1
 
-    return perc or -1
+	return perc or -1
 end
 
 function get_blur_3_normal()
-    local blur = get_blur_3() or 1
-    local scale = get_sleep_normal_scale() or 1
-    local norm = (blur / scale) or 1
-    local perc = ((1 - norm) * 100) or 1
+	local blur = get_blur_3() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local norm = (blur / scale) or 1
+	local perc = ((1 - norm) * 100) or 1
 
-    return perc or -1
+	return perc or -1
 end
 
 function get_blur_4_normal()
-    local blur = get_blur_4() or 1
-    local scale = get_sleep_normal_scale() or 1
-    local norm = (blur / scale) or 1
-    local perc = ((1 - norm) * 100) or 1
+	local blur = get_blur_4() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local norm = (blur / scale) or 1
+	local perc = ((1 - norm) * 100) or 1
 
-    return perc or -1
+	return perc or -1
 end
 
-    --#endregion
+--#endregion
 
-    --#region Default values
+--#region Default values
 
 function get_default_up_sleep()
-    return default_up_sleep or 0
+	return default_up_sleep or 0
 end
 
 function get_default_in_hour()
-    return default_in_hour or 0
+	return default_in_hour or 0
 end
 
 -- get start_blur
 function get_default_start_blur_1()
-    return default_start_blur_1 or 0
+	return default_start_blur_1 or 0
 end
 
 function get_default_start_blur_2()
-    return default_start_blur_2 or 0
+	return default_start_blur_2 or 0
 end
 
 function get_default_start_blur_3()
-    return default_start_blur_3 or 0
+	return default_start_blur_3 or 0
 end
 
 function get_default_start_blur_4()
-    return default_start_blur_4 or 0
+	return default_start_blur_4 or 0
 end
 
 -- get force sleep
 function get_default_force_1()
-    return default_force or 0
+	return default_force or 0
 end
 
 function get_default_force_slp()
-    return default_force_slp or 0
+	return default_force_slp or 0
 end
 
--- get sleep.default_check 
+-- get sleep.default_check
 function get_default_sleep_chk()
-    return default_sleep_chk or 0
+	return default_sleep_chk or 0
 end
 
 -- get item mult
 
 function get_default_itn_mul()
-    return default_itn_mul or 0
+	return default_itn_mul or 0
 end
 
-
 function get_default_eat_sleepiness_mult1()
-    return default_eat_sleepiness_mult1 or 0
+	return default_eat_sleepiness_mult1 or 0
 end
 
 function get_default_eat_sleepiness_mult2()
-    return default_eat_sleepiness_mult2 or 0
+	return default_eat_sleepiness_mult2 or 0
 end
 
 function get_default_allow_sleep()
-    return default_allow_sleep_units or 0
+	return default_allow_sleep_units or 0
 end
 
-    --#region Defaults normals
+--#region Defaults normals
 
 function get_default_in_hour_normal()
-    return default_in_hour_normal
+	return default_in_hour_normal
 end
 
 function get_default_allow_sleep_normal()
-    return default_allow_sleep_normal
+	return default_allow_sleep_normal
 end
 
 function get_default_start_blur_1_normal()
-    return default_start_blur_1_normal
+	return default_start_blur_1_normal
 end
 
 function get_default_start_blur_2_normal()
-    return default_start_blur_2_normal
+	return default_start_blur_2_normal
 end
 
 function get_default_start_blur_3_normal()
-    return default_start_blur_3_normal
+	return default_start_blur_3_normal
 end
 
 function get_default_start_blur_4_normal()
-    return default_start_blur_4_normal
+	return default_start_blur_4_normal
 end
 
 function get_default_up_sleep_per_hr_normal()
-    return default_up_sleep_per_hr_normal
+	return default_up_sleep_per_hr_normal
 end
-    --#endregion
-
+--#endregion
 
 --#endregion
 
 --#region new getters
 -- how many times in an in-game hour does the script check to update sleep
 function get_sleep_chk_per_hr()
-    sleep_chk_per_hr = (3600 / get_sleep_chk()) or 0 -- 3600 seconds in an hr
-    return sleep_chk_per_hr
+	sleep_chk_per_hr = (3600 / get_sleep_chk()) or 0 -- 3600 seconds in an hr
+	return sleep_chk_per_hr
 end
 
 -- how many units of sleep to increase per hour in-game
 function get_up_sleep_per_hr()
-    local up_sleep = get_up_sleep() or 1
-    local sleep_chk_per_hr = get_sleep_chk_per_hr() or 1
+	local up_sleep = get_up_sleep() or 1
+	local sleep_chk_per_hr = get_sleep_chk_per_hr() or 1
 
-    local rate = (up_sleep * sleep_chk_per_hr) or 1
+	local rate = (up_sleep * sleep_chk_per_hr) or 1
 
-    up_sleep_per_hr = rate
-    return rate
+	up_sleep_per_hr = rate
+	return rate
 end
 
 -- how many percent units of sleep to increase per hr in-game
 function get_up_sleep_per_hr_normal()
-    local up_sleep = get_up_sleep_per_hr() or 1
-    local scale = get_sleep_normal_scale() or 1
-    local normal = ( up_sleep  /  scale ) or 1
-    local perc = (normal * 100) or -1
+	local up_sleep = get_up_sleep_per_hr() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local normal = (up_sleep / scale) or 1
+	local perc = (normal * 100) or -1
 
-    up_sleep_per_hr_normal = perc 
+	up_sleep_per_hr_normal = perc
 
-    return perc or -1
+	return perc or -1
 end
 
 -- defaults
 function get_default_sleep_chk_per_hr()
-    return default_sleep_chk_per_hr or 0
+	return default_sleep_chk_per_hr or 0
 end
 
 function get_default_up_sleep_per_hr()
-    return default_up_sleep_per_hr or 0
+	return default_up_sleep_per_hr or 0
 end
 --#endregion
 
-
 --#region Setters
-        --[[
+--[[
             How Soulslike set thirst. Kinda hacky
             actor_status_thirst.load_state({drink = {last_drink = 6000, chk_drink = nil}})
             actor_status_thirst.actor_on_update() <--- but this is interesting
@@ -599,57 +486,55 @@ end
 -- set last_sleep
 -- sets sleep value
 function set_last_sleep(new_last_sleep)
-    actor_status_sleep.last_sleep = new_last_sleep
+	actor_status_sleep.last_sleep = new_last_sleep
 end
 
 function set_up_sleep(new_up_sleep)
-    actor_status_sleep.up_sleep = new_up_sleep
+	actor_status_sleep.up_sleep = new_up_sleep
 end
 
 function set_in_hour(new_in_hour)
-    actor_status_sleep.in_hour = new_in_hour
+	actor_status_sleep.in_hour = new_in_hour
 end
-
 
 -- get start_blur
 function set_blur_1(new_start_blur_1)
-    actor_status_sleep.start_blur_1 = new_start_blur_1
+	actor_status_sleep.start_blur_1 = new_start_blur_1
 end
 
 function set_blur_2(new_start_blur_2)
-    actor_status_sleep.start_blur_2 = new_start_blur_2
+	actor_status_sleep.start_blur_2 = new_start_blur_2
 end
 
 function set_blur_3(new_start_blur_3)
-    actor_status_sleep.start_blur_3 = new_start_blur_3
+	actor_status_sleep.start_blur_3 = new_start_blur_3
 end
 
 function set_blur_4(new_start_blur_4)
-    actor_status_sleep.start_blur_4 = new_start_blur_4
-    -- set_sleep_normal_scale(new_start_blur_4)
+	actor_status_sleep.start_blur_4 = new_start_blur_4
+	-- set_sleep_normal_scale(new_start_blur_4)
 end
 
 -- get force sleep
 function set_force_1(new_force)
-    actor_status_sleep.force = new_force
+	actor_status_sleep.force = new_force
 end
 
 function set_force_2(new_force_slp)
-    actor_status_sleep.force_slp = new_force_slp
+	actor_status_sleep.force_slp = new_force_slp
 end
 
--- get sleep check 
+-- get sleep check
 function set_sleep_chk(new_sleep_chk)
-    actor_status_sleep.sleep_chk = new_sleep_chk
+	actor_status_sleep.sleep_chk = new_sleep_chk
 end
-
 
 -- set how many units of sleep to increase every hour that passes
 function set_up_sleep_per_hr(new_up_sleep_per_hr)
-    up_sleep_per_hr = new_up_sleep_per_hr
+	up_sleep_per_hr = new_up_sleep_per_hr
 
-    -- also keep regular up_sleep up-to-date
-    --[[
+	-- also keep regular up_sleep up-to-date
+	--[[
         sleep_chk_per_hr = 300 / 3600 = 0.08333 
         up_sleep_per_hr = up_sleep / sleep_chk_per_hr = 35 / 0.08333
             = 420
@@ -657,11 +542,10 @@ function set_up_sleep_per_hr(new_up_sleep_per_hr)
         up_sleep = up_sleep_per_hr * sleep_chk_per_hr = 420 * 0.0833 
             ~= 35
     --]]
-    local slp_chk_per_hr = get_sleep_chk_per_hr()  or 1
-    local new_up_sleep = ( new_up_sleep_per_hr * slp_chk_per_hr )
-    set_up_sleep(new_up_sleep)
+	local slp_chk_per_hr = get_sleep_chk_per_hr() or 1
+	local new_up_sleep = (new_up_sleep_per_hr * slp_chk_per_hr)
+	set_up_sleep(new_up_sleep)
 end
-
 
 -- scale by which to scale pretty much every other variable
 -- normally, its the value of the red indicator, start_blur_4
@@ -672,66 +556,65 @@ end
 -- currently, everything uses *get_sleep_blur_4* for its scaling
 -- does nothing right now
 function set_sleep_normal_scale(new_scale)
-    -- printf("!set_sleep_normal_scale does nothing --- Set start_blur_4 to change the scale")
-    if new_scale == 0 or new_scale < 0 then return end
-    normal_scale = new_scale
+	-- printf("!set_sleep_normal_scale does nothing --- Set start_blur_4 to change the scale")
+	if new_scale == 0 or new_scale < 0 then
+		return
+	end
+	normal_scale = new_scale
 end
 
 -- get item mult
 
 function set_itn_mul(new_itn_mul)
-    actor_status_sleep.itn_mul = new_itn_mul
+	actor_status_sleep.itn_mul = new_itn_mul
 end
 
--- not really for calling individually, but they're here 
+-- not really for calling individually, but they're here
 -- see *set_eat_thirstiness_mult_total* for the function youll prolly want
 function set_eat_sleepiness_mult1(new_eat_sleepiness_mult1)
-    -- takes values in the 1000's
-    -- default value is 2000
-    actor_status_sleep.eat_sleepiness_mul = new_eat_sleepiness_mult1 
+	-- takes values in the 1000's
+	-- default value is 2000
+	actor_status_sleep.eat_sleepiness_mul = new_eat_sleepiness_mult1
 end
 
 -- ~~TODO: change how mult2 interacts with mult1~~
 -- Only use this func to change the scale of consumables' and their eat_sleepiness stat
 -- Scales off GAMMA's hardcoded eat_sleepiness_mul = 2000
--- Of Course, eat_sleepiness_mul is available as an export, for finer control, but 
+-- Of Course, eat_sleepiness_mul is available as an export, for finer control, but
 -- itll lead to some weirdness, especially with mcm usage
 function set_eat_sleepiness_mult2(new_eat_sleepiness_mult2)
-    -- takes values in 0 < new_eat_sleepiness_mult2 < 5
-    if new_eat_sleepiness_mult2 < 0.01 or new_eat_sleepiness_mult2 > 5.00 then return end
+	-- takes values in 0 < new_eat_sleepiness_mult2 < 5
+	if new_eat_sleepiness_mult2 < 0.01 or new_eat_sleepiness_mult2 > 5.00 then
+		return
+	end
 
-    eat_sleepiness_mult2 = new_eat_sleepiness_mult2
-    -- always scale off GAMMA's default mul1
-    mult1 = get_default_eat_sleepiness_mult1() or 1
-    set_eat_sleepiness_mult1(mult1 * eat_sleepiness_mult2)
+	eat_sleepiness_mult2 = new_eat_sleepiness_mult2
+	-- always scale off GAMMA's default mul1
+	mult1 = get_default_eat_sleepiness_mult1() or 1
+	set_eat_sleepiness_mult1(mult1 * eat_sleepiness_mult2)
 end
-
-
 
 -- SPECIAL FUNCTIONS just for the food mults
 -- scales them around GAMMA's vanilla values:
--- eat_sleepiness_mul = 2000 
+-- eat_sleepiness_mul = 2000
 -- pretty much used for mcm conversion basically
 --
 -- the final function that will actually be used
 -- incorporates new_eat_thirstiness_mult2, a multiplier from the mcm
 -- for better fine-tuned control
 
-
--- under revision 
+-- under revision
 function set_eat_sleepiness_mult_total(new_eat_sleepiness_mult1, new_eat_sleepiness_mult2)
-    printf("!set_eat_sleepiness_mult_total is under revision. See 'set_eat_sleepiness_mult2'.")
-    -- eat_sleepiness_mult2 is the multiplier from mcm
-    -- local eat_sleep_mul = get_eat_sleepiness_mult1() or 1
-    -- new_eat_sleepiness_mult1 = new_eat_sleepiness_mult1 or eat_sleep_mul
+	printf("!set_eat_sleepiness_mult_total is under revision. See 'set_eat_sleepiness_mult2'.")
+	-- eat_sleepiness_mult2 is the multiplier from mcm
+	-- local eat_sleep_mul = get_eat_sleepiness_mult1() or 1
+	-- new_eat_sleepiness_mult1 = new_eat_sleepiness_mult1 or eat_sleep_mul
 
-    -- set_eat_sleepiness_mult1(new_eat_sleepiness_mult2)
-    -- set_eat_sleepiness_mult1(new_eat_sleepiness_mult1)
+	-- set_eat_sleepiness_mult1(new_eat_sleepiness_mult2)
+	-- set_eat_sleepiness_mult1(new_eat_sleepiness_mult1)
 
-    -- actor_status_sleep.eat_sleepiness_mul = new_eat_sleepiness_mult1 * new_eat_sleepiness_mult2
+	-- actor_status_sleep.eat_sleepiness_mul = new_eat_sleepiness_mult1 * new_eat_sleepiness_mult2
 end
-
-
 
 -- the functions that the mcm will interact with
 --#region normalized versions of above setters
@@ -741,144 +624,151 @@ end
 -- so dont forget to convert to decimal pls
 
 function set_last_sleep_normal(new_last_sleep_norm)
-    if new_last_sleep_norm < 0.00 or new_last_sleep_norm > 100.00 then return end
+	if new_last_sleep_norm < 0.00 or new_last_sleep_norm > 100.00 then
+		return
+	end
 
-    local decimal = (new_last_sleep_norm / 100) or 1
-    decimal = 1 - decimal
+	local decimal = (new_last_sleep_norm / 100) or 1
+	decimal = 1 - decimal
 
-    local scale = get_sleep_normal_scale() or 1
-    local new_last_sleep = decimal * scale
-    set_last_sleep(new_last_sleep or 0)
+	local scale = get_sleep_normal_scale() or 1
+	local new_last_sleep = decimal * scale
+	set_last_sleep(new_last_sleep or 0)
 end
 
 function set_in_hour_normal(new_in_hour_normal)
-    if new_in_hour_normal < 0.01 then return end
-    local new_in_hour = (new_in_hour_normal / 100) * get_sleep_normal_scale()
-    set_in_hour(new_in_hour)
+	if new_in_hour_normal < 0.01 then
+		return
+	end
+	local new_in_hour = (new_in_hour_normal / 100) * get_sleep_normal_scale()
+	set_in_hour(new_in_hour)
 end
 
 function set_blur_1_normal(new_blur_1_normal)
-    if new_blur_1_normal < 1.00 then return end
-    local new_blur_1 = (1 - (new_blur_1_normal / 100)) * get_sleep_normal_scale()
-    set_blur_1(new_blur_1)
+	if new_blur_1_normal < 1.00 then
+		return
+	end
+	local new_blur_1 = (1 - (new_blur_1_normal / 100)) * get_sleep_normal_scale()
+	set_blur_1(new_blur_1)
 end
 
 function set_blur_2_normal(new_blur_2_normal)
-    if new_blur_2_normal < 2.00 then return end
-    local new_blur_2 = (1 - (new_blur_2_normal / 100)) * get_sleep_normal_scale()
-    set_blur_2(new_blur_2)
+	if new_blur_2_normal < 2.00 then
+		return
+	end
+	local new_blur_2 = (1 - (new_blur_2_normal / 100)) * get_sleep_normal_scale()
+	set_blur_2(new_blur_2)
 end
 
 function set_blur_3_normal(new_blur_3_normal)
-    if new_blur_3_normal < 3.00 then return end
-    local new_blur_3 = (1 - (new_blur_3_normal / 100)) * get_sleep_normal_scale()
-    set_blur_3(new_blur_3)
+	if new_blur_3_normal < 3.00 then
+		return
+	end
+	local new_blur_3 = (1 - (new_blur_3_normal / 100)) * get_sleep_normal_scale()
+	set_blur_3(new_blur_3)
 end
 
 function set_blur_4_normal(new_blur_4_normal)
-    if new_blur_4_normal < 4.00 then return end
-    local new_blur_4 = (1 - (new_blur_4_normal / 100)) * get_sleep_normal_scale()
-    set_blur_4(new_blur_4)
+	if new_blur_4_normal < 4.00 then
+		return
+	end
+	local new_blur_4 = (1 - (new_blur_4_normal / 100)) * get_sleep_normal_scale()
+	set_blur_4(new_blur_4)
 end
 
 function set_force_1_normal(new_force_1_normal)
-    if new_force_1_normal < 1.00 then return end
-    local new_force_1 = (1 - (new_force_1_normal / 100)) * get_sleep_normal_scale()
-    set_force_1(new_force_1)
+	if new_force_1_normal < 1.00 then
+		return
+	end
+	local new_force_1 = (1 - (new_force_1_normal / 100)) * get_sleep_normal_scale()
+	set_force_1(new_force_1)
 end
 
 function set_force_2_normal(new_force_2_normal)
-    if new_force_2_normal < 1.00 then return end
+	if new_force_2_normal < 1.00 then
+		return
+	end
 
-    local new_force_2 = (1 - (new_force_2_normal / 100)) * get_sleep_normal_scale()
-    set_force_2(new_force_2)
+	local new_force_2 = (1 - (new_force_2_normal / 100)) * get_sleep_normal_scale()
+	set_force_2(new_force_2)
 end
 
-
-
 --#endregion
 
-
 --#endregion
-
-
 
 --#region New vars and funcs
 
-
--- new functions 
+-- new functions
 
 function set_allow_sleep_units(new_allow_sleep)
-    allow_sleep_units = new_allow_sleep or 0
+	allow_sleep_units = new_allow_sleep or 0
 end
 
 function set_allow_sleep_normal(new_allow_sleep)
-    if new_allow_sleep < 1.00 or new_allow_sleep > 100.00 then return end
-    allow_sleep_normal = new_allow_sleep
+	if new_allow_sleep < 1.00 or new_allow_sleep > 100.00 then
+		return
+	end
+	allow_sleep_normal = new_allow_sleep
 
-    local decimal =  (1 - (new_allow_sleep / 100)) or 1
-    local scale = get_sleep_normal_scale() or 1
-    local units = ( ( 1 - decimal ) * scale) or 1
-    set_allow_sleep_units(units)
+	local decimal = (1 - (new_allow_sleep / 100)) or 1
+	local scale = get_sleep_normal_scale() or 1
+	local units = ((1 - decimal) * scale) or 1
+	set_allow_sleep_units(units)
 end
 
-
 function set_up_sleep_per_hr_normal(new_norm)
-    if not new_norm or new_norm < 1.00 then return end
-    up_sleep_per_hr_normal = new_norm
+	if not new_norm or new_norm < 1.00 then
+		return
+	end
+	up_sleep_per_hr_normal = new_norm
 
-    local decimal = (new_norm / 100)
+	local decimal = (new_norm / 100)
 
-    local scale = get_sleep_normal_scale() or 1
-    local units = (decimal * scale)
-    set_up_sleep_per_hr(units)
+	local scale = get_sleep_normal_scale() or 1
+	local units = (decimal * scale)
+	set_up_sleep_per_hr(units)
 end
 
 -- easy function to increase sleep stat by hour
 -- useful for other mechanics that pass time outside of sleep
 function advance_sleep_by_hour(hours)
-    
 	-- if god mode console command is enabled nothing happens
-	if (get_console_cmd(1,"g_god")) then
+	if get_console_cmd(1, "g_god") then
 		return
 	end
 
-    local last_sleep = get_last_sleep()
-    local force_slp = get_force_slp()
+	local last_sleep = get_last_sleep()
+	local force_slp = get_force_slp()
 
-    local in_hours_awake = 0
-    -- banjajis realistic body needs patch
-    if actor_status_sleep.get_in_hour_awake then
-        in_hours_awake = actor_status_sleep.get_in_hour_awake() or 0
-    else
-    -- immersive sleep patch
-        in_hours_awake = (up_sleep_per_hr * hours) or 0
-    end
+	local in_hours_awake = 0
+	-- banjajis realistic body needs patch
+	if actor_status_sleep.get_in_hour_awake then
+		in_hours_awake = actor_status_sleep.get_in_hour_awake() or 0
+	else
+		-- immersive sleep patch
+		in_hours_awake = (up_sleep_per_hr * hours) or 0
+	end
 
+	local amount_sleep_to_increase = in_hours_awake * hours
 
-    local amount_sleep_to_increase = in_hours_awake * hours
+	last_sleep = last_sleep + amount_sleep_to_increase
 
-    last_sleep = last_sleep + amount_sleep_to_increase
-	
-	if (last_sleep < 0) then
+	if last_sleep < 0 then
 		last_sleep = 0
-	elseif (last_sleep > force_slp) then
+	elseif last_sleep > force_slp then
 		last_sleep = force_slp
 	end
 
-    set_last_sleep(last_sleep)
-	
+	set_last_sleep(last_sleep)
+
 	actor_status_sleep.test_blur()
 end
 
-
-function convert_sleep_percent_to_raw()
-
-end
-
+function convert_sleep_percent_to_raw() end
 
 function change_sleep_normalized(percent)
-    --[[
+	--[[
         percent: Float = percent amount to change sleep stat
         -100 <= percent <= +100
 
@@ -887,60 +777,65 @@ function change_sleep_normalized(percent)
             from 80% to 60%
             last_sleep = 1750 --> last_sleep = 3500   
     --]]
-    
-    --convert to decimal
-    local decimal = (percent / 100) or 0
-    if decimal > 1 or decimal < -1 or decimal == 0 then return end
 
-    local current_slp = get_last_sleep_normal() or -1
-    if current_slp == -1 then return end
+	--convert to decimal
+	local decimal = (percent / 100) or 0
+	if decimal > 1 or decimal < -1 or decimal == 0 then
+		return
+	end
 
-    dbg_print("current sleep = %s", current_slp)
-    -- example
-    -- percent = -0.20
+	local current_slp = get_last_sleep_normal() or -1
+	if current_slp == -1 then
+		return
+	end
 
-    -- 0.80 - 0.20 = 0.60 -- new current sleep%
-    current_slp = current_slp + decimal
-    
-    if current_slp < 0 then
-        current_slp = 0
-    elseif current_slp > 1 then
-        current_slp = 1
-    end
+	dbg_print("current sleep = %s", current_slp)
+	-- example
+	-- percent = -0.20
 
+	-- 0.80 - 0.20 = 0.60 -- new current sleep%
+	current_slp = current_slp + decimal
 
-    -- 1 - 0.60 = 0.40
-    -- 0.40 * 8750 = 3500 new raw last_sleep value
-    -- 8750 is our scale, usually start_blur_4
-    local new_last_sleep = ((1 - current_slp) * get_sleep_normal_scale()) or get_last_sleep() or 0
-    set_last_sleep(new_last_sleep)
+	if current_slp < 0 then
+		current_slp = 0
+	elseif current_slp > 1 then
+		current_slp = 1
+	end
+
+	-- 1 - 0.60 = 0.40
+	-- 0.40 * 8750 = 3500 new raw last_sleep value
+	-- 8750 is our scale, usually start_blur_4
+	local new_last_sleep = ((1 - current_slp) * get_sleep_normal_scale()) or get_last_sleep() or 0
+	set_last_sleep(new_last_sleep)
 end
 
-
 --#endregion
-
-
-
 
 --#region debug
 -- MCM option to enable per mod debugging
 DEBUG = true
 
-dbg_print = function(msg,...)
-    if not ym_debug then return end
+dbg_print = function(msg, ...)
+	if not ym_debug then
+		return
+	end
 
-    ym_debug.set_modname("GAMMA Customize Survival Needs")
-    ym_debug.dbg_print(msg,...)
+	ym_debug.set_modname("GAMMA Customize Survival Needs")
+	ym_debug.dbg_print(msg, ...)
 end
 
 dbg_dump = function(o)
-    if not ym_debug then return end
+	if not ym_debug then
+		return
+	end
 
-    return ym_debug.dbg_dump(o)
+	return ym_debug.dbg_dump(o)
 end
 
 newline = function()
-    if not ym_debug then return end
-    ym_debug.dbg_newline()
+	if not ym_debug then
+		return
+	end
+	ym_debug.dbg_newline()
 end
 --#endregion
