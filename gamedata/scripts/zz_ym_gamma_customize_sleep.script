@@ -624,14 +624,13 @@ function set_allow_sleep_units(new_allow_sleep)
 end
 
 function set_allow_sleep_normal(new_allow_sleep)
-	if new_allow_sleep < 1.00 or new_allow_sleep > 100.00 then
+	if new_allow_sleep < 0.00 or new_allow_sleep > 100.00 then
 		return
 	end
-	allow_sleep_normal = new_allow_sleep
 
-	local decimal = (1 - (new_allow_sleep / 100)) or 1
-	local scale = get_sleep_normal_scale() or 1
-	local units = ((1 - decimal) * scale) or 1
+    local dec = (1 - (new_allow_sleep / 100))
+    local scale = get_sleep_normal_scale()
+    local units = dec * scale 
 	set_allow_sleep_units(units)
 end
 
