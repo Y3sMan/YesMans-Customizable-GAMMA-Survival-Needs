@@ -563,33 +563,31 @@ function set_in_hour_normal(new_in_hour_normal)
 end
 
 function set_blur_1_normal(new_blur_1_normal)
-	if new_blur_1_normal < 1.00 then
-		return
-	end
+	-- if new_blur_1_normal < 1.00 then
+	-- 	return
+	-- end
 	local new_blur_1 = (1 - (new_blur_1_normal / 100)) * get_sleep_normal_scale()
 	set_blur_1(new_blur_1)
 end
 
 function set_blur_2_normal(new_blur_2_normal)
-	if new_blur_2_normal < 2.00 then
-		return
-	end
+	-- if new_blur_2_normal < 2.00 then
+	-- 	return
+	-- end
 	local new_blur_2 = (1 - (new_blur_2_normal / 100)) * get_sleep_normal_scale()
 	set_blur_2(new_blur_2)
 end
 
 function set_blur_3_normal(new_blur_3_normal)
-	if new_blur_3_normal < 3.00 then
-		return
-	end
+	-- if new_blur_3_normal < 3.00 then
+	-- 	return
+	-- end
 	local new_blur_3 = (1 - (new_blur_3_normal / 100)) * get_sleep_normal_scale()
 	set_blur_3(new_blur_3)
 end
 
 function set_blur_4_normal(new_blur_4_normal)
-	if new_blur_4_normal < 4.00 then
-		return
-	end
+	if new_blur_4_normal < 4.00 then return end
 	local new_blur_4 = (1 - (new_blur_4_normal / 100)) * get_sleep_normal_scale()
 	set_blur_4(new_blur_4)
 end
@@ -635,9 +633,7 @@ function set_allow_sleep_normal(new_allow_sleep)
 end
 
 function set_up_sleep_per_hr_normal(new_norm)
-	if not new_norm or new_norm < 1.00 then
-		return
-	end
+	-- if not new_norm or new_norm < 0 then return end
 	up_sleep_per_hr_normal = new_norm
 
 	local decimal = (new_norm / 100)
