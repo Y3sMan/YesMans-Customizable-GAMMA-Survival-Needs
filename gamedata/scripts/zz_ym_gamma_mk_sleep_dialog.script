@@ -15,7 +15,7 @@ function create()
         --	printdbg("#Immersive Sleep | last_sleep: %s",tostring(last_sleep))
 
         -- blur_1 is when gray icon shows up
-        if ((last_sleep < allow_sleep) or (last_sleep == allow_sleep)) then
+        if (last_sleep < allow_sleep) then
             actor_menu.set_msg(1, game.translate_string("st_sleep_awake"), 4)
             return
         end
@@ -75,7 +75,7 @@ function create()
         local last_sleep = sleep_script.get_last_sleep()
         local allow_sleep = sleep_script.get_allow_sleep()
         --	printdbg("#Immersive Sleep | last_sleep: %s",tostring(last_sleep))
-        if ((last_sleep < allow_sleep) or (last_sleep == allow_sleep)) then
+        if (last_sleep <= allow_sleep) then
             actor_menu.set_msg(1, game.translate_string("st_sleep_awake"), 4)
             disable_info("sleep_active")
             return
