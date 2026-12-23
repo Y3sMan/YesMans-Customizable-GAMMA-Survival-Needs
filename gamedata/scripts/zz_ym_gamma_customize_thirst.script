@@ -177,7 +177,7 @@ function set_force_1(new_force_1)
     actor_status_thirst.force = new_force_1
 end
 
-function set_force_2(new_force_2)
+function set_force_slp(new_force_2)
     actor_status_thirst.force_slp = new_force_2
 end
 

@@ -20,8 +20,9 @@ SHOW_DBG_MSGS = true
 
 --#region variables-----------------------------------------------------------------------------------------------------------------
 
---#endregion
 
+--#region defaults
+--
 -- These defaults are based on 0.9.4 of GAMMA and its Sleep Balance addon
 local default_up_sleep = 30 -- step
 local default_in_hour = 750 -- amount decreased every sleep hour
@@ -35,7 +36,7 @@ local default_force_slp = 10001
 local default_sleep_chk = 300
 local default_itn_mul = 0.001
 local default_eat_sleepiness_mult1 = 2000
-local default_eat_sleepiness_mult2 = 1
+-- local default_eat_sleepiness_mult2 = 1
 
 -- how many times the sleep_chk runs in 16 hours
 -- 1 hour (3600 seconds) divided by time between each sleep value increase
@@ -55,6 +56,7 @@ local default_up_sleep_per_hr = default_up_sleep * default_sleep_chk_per_hr -- d
 --]]
 
 local default_normal_scale = default_start_blur_4 -- start_blur_4 is used pretty much everywhere else in GAMMA as the scale
+-- local default_normal_scale = 100000  -- I think the scale should be this, bc GAMMA and other mods apply further effects to player past 8750, even though sleep is below 0% at that point
 
 local default_up_sleep_per_hr_normal = (default_up_sleep_per_hr / default_normal_scale) * 100 -- 4.80 -- advance sleep stat 4.8% / hr
 local default_in_hour_normal = (default_in_hour / default_normal_scale) * 100 -- 8.57 % gained per hour sleeping
@@ -67,7 +69,9 @@ local default_start_blur_2_normal = (1 - (default_start_blur_2 / default_normal_
 local default_start_blur_3_normal = (1 - (default_start_blur_3 / default_normal_scale)) * 100
 local default_start_blur_4_normal = (1 - (default_start_blur_4 / default_normal_scale)) * 100
 
--- new vars
+--#endregion
+
+--#region New variables
 
 -- threshold when you are allowed to sleep again. Used to be just the first blur threshold
 
@@ -80,12 +84,15 @@ local up_sleep_per_hr_normal = default_up_sleep_per_hr_normal
 
 local sleep_chk_per_hr = default_sleep_chk_per_hr
 local up_sleep_per_hr = default_up_sleep_per_hr
-local eat_sleepiness_mult2 = default_eat_sleepiness_mult2
+-- local eat_sleepiness_mult2 = default_eat_sleepiness_mult2
+
+--#endregion
 
 --#endregion
 
 --#region Getters
 
+--#region Original Values; getters for everything from acter_status_sleep
 function get_up_sleep()
 	return actor_status_sleep.up_sleep or 0
 end
@@ -144,10 +151,6 @@ function get_eat_sleepiness_mult1()
 	return actor_status_sleep.eat_sleepiness_mul or 0
 end
 
--- new eat_sleepiness_mul set in mcm, multiplies local eat_sleepiness_mul found in acter_status_sleep
-function get_eat_sleepiness_mult2()
-	return eat_sleepiness_mult2
-end
 
 function get_pwr_rate()
 	return actor_status_sleep.pwr_rate or 0
@@ -161,106 +164,9 @@ function get_comfy()
 	return actor_status_sleep.comfy
 end
 
--- new getters
-function get_allow_sleep()
-	return allow_sleep_units or 0
-end
 
 --#endregion
 
---#region normalized getters
-
--- scale used to normalize last_sleep
--- for ( 1 - (last_sleep/start_blur_4)) = 0.80 sleep stat-- that kinda thing
-function get_sleep_normal_scale()
-	return normal_scale
-end
-
--- last_sleep as a percent decimal, assuming we want it displayed as "well rested %" (i.e. fully rested, now at 100%)
-function get_last_sleep_normal()
-	-- scale to normalize sleep stat by
-	local scale = get_sleep_normal_scale() or 1
-	local last_sleep = get_last_sleep() or 0
-	local last_sleep_normal = (1 - (last_sleep / scale)) or -1 -- should return a float of current sleep stat as a percent out of 100%
-
-	local last_sleep_perc = last_sleep_normal * 100
-
-	dbg_print("last_sleep = %s", last_sleep)
-	dbg_print("scale = %s", scale)
-	dbg_print("normalized sleep = %s", last_sleep_normal)
-	dbg_print("last_sleep_perc = %s", last_sleep_perc)
-
-	return last_sleep_perc or -1
-end
-
--- amount sleep% decreased every hour spent sleeping
-function get_in_hour_normal()
-	local scale = get_sleep_normal_scale() or 1
-	local in_hour = get_in_hour() or 1
-	local norm = (in_hour / scale) or 1
-	local perc = norm * 100
-	return perc or -1
-end
-
-function get_allow_sleep_normal()
-	--[[
-        allow_sleep_units = 500 units
-        scale = 8750 units
-
-        local norm = 1 - (allow_sleep_units / scale) 
-            = 0.95 decimal % sleep
-        
-        norm_percent = norm * 100
-
-        return a percent
-    --]]
-
-	local units = get_allow_sleep() or 1
-	local scale = get_sleep_normal_scale() or 1
-
-	local norm = (1 - (units / scale)) or 1
-	local perc = norm * 100
-
-	return perc
-end
-
-function get_blur_1_normal()
-	local blur = get_blur_1() or 1
-	local scale = get_sleep_normal_scale() or 1
-	local norm = (blur / scale) or 1
-	local perc = ((1 - norm) * 100) or 1
-
-	return perc or -1
-end
-
-function get_blur_2_normal()
-	local blur = get_blur_2() or 1
-	local scale = get_sleep_normal_scale() or 1
-	local norm = (blur / scale) or 1
-	local perc = ((1 - norm) * 100) or 1
-
-	return perc or -1
-end
-
-function get_blur_3_normal()
-	local blur = get_blur_3() or 1
-	local scale = get_sleep_normal_scale() or 1
-	local norm = (blur / scale) or 1
-	local perc = ((1 - norm) * 100) or 1
-
-	return perc or -1
-end
-
-function get_blur_4_normal()
-	local blur = get_blur_4() or 1
-	local scale = get_sleep_normal_scale() or 1
-	local norm = (blur / scale) or 1
-	local perc = ((1 - norm) * 100) or 1
-
-	return perc or -1
-end
-
---#endregion
 
 --#region Default values
 
@@ -355,6 +261,7 @@ end
 --#endregion
 
 --#region new getters
+
 -- how many times in an in-game hour does the script check to update sleep
 function get_sleep_chk_per_hr()
 	sleep_chk_per_hr = (3600 / get_sleep_chk()) or 0 -- 3600 seconds in an hr
@@ -372,16 +279,16 @@ function get_up_sleep_per_hr()
 	return rate
 end
 
--- how many percent units of sleep to increase per hr in-game
-function get_up_sleep_per_hr_normal()
-	local up_sleep = get_up_sleep_per_hr() or 1
-	local scale = get_sleep_normal_scale() or 1
-	local normal = (up_sleep / scale) or 1
-	local perc = (normal * 100) or -1
 
-	up_sleep_per_hr_normal = perc
+---Returns the raw value at which the player is allowed to sleep 
+---@return number
+function get_allow_sleep()
+	return allow_sleep_units or 0
+end
 
-	return perc or -1
+-- new eat_sleepiness_mul set in mcm, multiplies local eat_sleepiness_mul found in acter_status_sleep
+function get_eat_sleepiness_mult2()
+	return eat_sleepiness_mult2
 end
 
 -- defaults
@@ -392,6 +299,119 @@ end
 function get_default_up_sleep_per_hr()
 	return default_up_sleep_per_hr or 0
 end
+
+--#region normalized getters
+
+--#region original's
+
+-- scale used to normalize last_sleep
+-- for ( 1 - (last_sleep/normal_scale)) = 0.80 sleep stat-- that kinda thing
+function get_sleep_normal_scale()
+	return normal_scale
+end
+
+--- last_sleep as a percent decimal, assuming we want it displayed as "well rested %" (i.e. fully rested, now at 100%)
+--- @return number: a float from 0 to 100. Can not go over nor under
+function get_last_sleep_normal()
+	-- scale to normalize sleep stat by
+	local scale = get_sleep_normal_scale() or 1
+	local last_sleep = get_last_sleep() or 0
+	local last_sleep_normal = (1 - (last_sleep / scale)) or -1 -- should return a float of current sleep stat as a percent out of 100%
+
+	local last_sleep_perc = last_sleep_normal * 100
+
+	dbg_print("last_sleep = %s", last_sleep)
+	dbg_print("scale = %s", scale)
+	dbg_print("normalized sleep = %s", last_sleep_normal)
+	dbg_print("last_sleep_perc = %s", last_sleep_perc)
+
+	return last_sleep_perc or -1
+end
+
+--- amount sleep% decreased every hour spent sleeping
+function get_in_hour_normal()
+	local scale = get_sleep_normal_scale() or 1
+	local in_hour = get_in_hour() or 1
+	local norm = (in_hour / scale) or 1
+	local perc = norm * 100
+	return perc or -1
+end
+
+
+function get_blur_1_normal()
+	local blur = get_blur_1() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local norm = (blur / scale) or 1
+	local perc = ((1 - norm) * 100) or 1
+
+	return perc or -1
+end
+
+function get_blur_2_normal()
+	local blur = get_blur_2() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local norm = (blur / scale) or 1
+	local perc = ((1 - norm) * 100) or 1
+
+	return perc or -1
+end
+
+function get_blur_3_normal()
+	local blur = get_blur_3() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local norm = (blur / scale) or 1
+	local perc = ((1 - norm) * 100) or 1
+
+	return perc or -1
+end
+
+function get_blur_4_normal()
+	local blur = get_blur_4() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local norm = (blur / scale) or 1
+	local perc = ((1 - norm) * 100) or 1
+
+	return perc or -1
+end
+--#endregion
+
+
+
+--- Amount the last_sleep% increases per in-game hour
+--- @return number
+function get_up_sleep_per_hr_normal()
+	local up_sleep = get_up_sleep_per_hr() or 1
+	local scale = get_sleep_normal_scale() or 1
+	local normal = (up_sleep / scale) or 1
+	local perc = (normal * 100) or -1
+
+	return perc or -1
+end
+
+function get_allow_sleep_normal()
+	--[[
+        allow_sleep_units = 500 units
+        scale = 8750 units
+
+        local norm = 1 - (allow_sleep_units / scale) 
+            = 0.95 decimal % sleep
+        
+        norm_percent = norm * 100
+
+        return a percent
+    --]]
+
+	local units = get_allow_sleep() or 1
+	local scale = get_sleep_normal_scale() or 1
+
+	local norm = (1 - (units / scale)) or 1
+	local perc = norm * 100
+
+	return perc
+end
+
+--#endregion
+
 --#endregion
 
 --#region Setters
@@ -401,9 +421,12 @@ end
             actor_status_thirst.actor_on_update() <--- but this is interesting
         --]]
 
+
+--#region Original's
 -- set last_sleep
 -- sets sleep value
 function set_last_sleep(new_last_sleep)
+    if not new_last_sleep or new_last_sleep < 0 then return end
 	actor_status_sleep.last_sleep = new_last_sleep
 end
 
@@ -438,7 +461,7 @@ function set_force_1(new_force)
 	actor_status_sleep.force = new_force
 end
 
-function set_force_2(new_force_slp)
+function set_force_slp(new_force_slp)
 	actor_status_sleep.force_slp = new_force_slp
 end
 
@@ -446,6 +469,8 @@ end
 function set_sleep_chk(new_sleep_chk)
 	actor_status_sleep.sleep_chk = new_sleep_chk
 end
+
+--#endregion
 
 -- set how many units of sleep to increase every hour that passes
 function set_up_sleep_per_hr(new_up_sleep_per_hr)
@@ -603,7 +628,7 @@ function set_force_2_normal(new_force_2_normal)
 	end
 
 	local new_force_2 = (1 - (new_force_2_normal / 100)) * get_sleep_normal_scale()
-	set_force_2(new_force_2)
+	set_force_slp(new_force_2)
 end
 
 --#endregion
