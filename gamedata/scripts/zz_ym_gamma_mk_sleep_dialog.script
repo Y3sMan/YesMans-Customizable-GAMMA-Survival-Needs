@@ -125,6 +125,6 @@ function init()
 end
 
 function on_game_start()
-    RegisterScriptCallback("actor_on_first_update", init()) -- Load MCM settings at the start of session
+    -- RegisterScriptCallback("actor_on_first_update", init()) -- Load MCM settings at the start of session
 end
 

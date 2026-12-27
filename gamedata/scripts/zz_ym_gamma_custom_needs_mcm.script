@@ -40,12 +40,6 @@ function on_mcm_load()
                 spacing = 20
             },
             { id = "title_desc", type = "desc", text = "ui_mcm_" .. modname .. "_title_desc" },
-            {
-                id = "",
-                type = "key_bind",
-                val = 2,
-                def = defaults.keybind
-            },
         }
     }
 

@@ -141,7 +141,7 @@ function on_game_start()
     end
 
     if ui_inventory then
-        RegisterScriptCallback("actor_on_first_update", init()) -- Load MCM settings at the start of session
+        -- RegisterScriptCallback("actor_on_first_update", init()) -- Load MCM settings at the start of session
     end
     if zz_ym_gamma_customize_sleep then sleep_script = zz_ym_gamma_customize_sleep end
 end
