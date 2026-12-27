@@ -219,9 +219,9 @@ function get_default_eat_sleepiness_mult1()
 	return default_eat_sleepiness_mult1 or 0
 end
 
-function get_default_eat_sleepiness_mult2()
-	return default_eat_sleepiness_mult2 or 0
-end
+-- function get_default_eat_sleepiness_mult2()
+-- 	return default_eat_sleepiness_mult2 or 0
+-- end
 
 function get_default_allow_sleep()
 	return default_allow_sleep_units or 0
