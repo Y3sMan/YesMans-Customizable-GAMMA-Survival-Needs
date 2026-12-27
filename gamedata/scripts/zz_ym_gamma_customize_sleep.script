@@ -90,6 +90,12 @@ local up_sleep_per_hr = default_up_sleep_per_hr
 
 --#endregion
 
+--#region Misc
+local CLAMP_MIN = 0
+local CLAMP_MAX = 10000
+
+--#endregion
+
 --#endregion
 
 --#region Getters
@@ -313,7 +319,7 @@ function get_sleep_normal_scale()
 end
 
 --- last_sleep as a percent decimal, assuming we want it displayed as "well rested %" (i.e. fully rested, now at 100%)
---- @return number: a float from 0 to 100. Can not go over nor under
+--- @return number: a float from 0 to 100. NOTE: will go above or below depending on how you set normal_scale 
 function get_last_sleep_normal()
 	-- scale to normalize sleep stat by
 	local scale = get_sleep_normal_scale() or 1
@@ -440,7 +446,7 @@ function set_in_hour(new_in_hour)
 	actor_status_sleep.in_hour = new_in_hour
 end
 
--- get start_blur
+-- set start_blur
 function set_blur_1(new_start_blur_1)
 	actor_status_sleep.start_blur_1 = new_start_blur_1
 end
@@ -458,7 +464,7 @@ function set_blur_4(new_start_blur_4)
 	-- set_sleep_normal_scale(new_start_blur_4)
 end
 
--- get force sleep
+-- set force sleep
 function set_force_1(new_force)
 	actor_status_sleep.force = new_force
 end
@@ -467,7 +473,7 @@ function set_force_slp(new_force_slp)
 	actor_status_sleep.force_slp = new_force_slp
 end
 
--- get sleep check
+-- set sleep check
 function set_sleep_chk(new_sleep_chk)
 	actor_status_sleep.sleep_chk = new_sleep_chk
 end
@@ -505,17 +511,21 @@ function set_sleep_normal_scale(new_scale)
 	normal_scale = new_scale
 end
 
--- get item mult
-
+--- set item mult
+--- 
+--- affects test_blur, specifically the 2nd parameter of set_pp_effector_factor.
+--- (last_sleep - start_blur_1) * itn_mul
 function set_itn_mul(new_itn_mul)
 	actor_status_sleep.itn_mul = new_itn_mul
 end
 
--- not really for calling individually, but they're here
--- see *set_eat_thirstiness_mult_total* for the function youll prolly want
+--TODO: fix item tooltip
+-- takes values in the 1000's
+-- default value is 2000
+---
+--- This multiplies by an item's eat_sleepiness property and subtracts from player's last_sleep stat
+---@param new_eat_sleepiness_mult1 any
 function set_eat_sleepiness_mult1(new_eat_sleepiness_mult1)
-	-- takes values in the 1000's
-	-- default value is 2000
 	actor_status_sleep.eat_sleepiness_mul = new_eat_sleepiness_mult1
 end
 
@@ -714,7 +724,7 @@ end
 ---
 ---Can be negative. `Percent` will be limited from -100 to +100
 ---@param percent number 
-function change_sleep_normalized(percent)
+function change_sleep_normal(percent)
 	--[[
         percent: Float = percent amount to change sleep stat
         -100 <= percent <= +100
@@ -728,11 +738,11 @@ function change_sleep_normalized(percent)
     local current_last_sleep_normal = get_last_sleep_normal()
     new_last_sleep_normal = current_last_sleep_normal + percent
 
-    if new_last_sleep_normal < 0 then
-        new_last_sleep_normal = 0
-    elseif new_last_sleep_normal > 100 then
-        new_last_sleep_normal = 100
-    end
+    -- if new_last_sleep_normal < 0 then
+    --     new_last_sleep_normal = 0
+    -- elseif new_last_sleep_normal > 100 then
+    --     new_last_sleep_normal = 100
+    -- end
 
     -- convert to raw units
     new_last_sleep = convert_sleep_percent_to_raw(new_last_sleep_normal)
