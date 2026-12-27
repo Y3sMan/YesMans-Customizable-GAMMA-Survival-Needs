@@ -6,10 +6,12 @@
 --#region debug stuff
 local debug_msgs = true
 
--- import all funcs from dbg
-for k, v in pairs(ym_debug) do
-	if (type(v) == "function") and not ym_debug.skip_funcs[v] then
-		this[k] = v
+if ym_debug then
+	-- import all funcs from dbg
+	for k, v in pairs(ym_debug) do
+		if (type(v) == "function") and not ym_debug.skip_funcs[v] then
+			this[k] = v
+		end
 	end
 end
 
@@ -735,36 +737,10 @@ function change_sleep_normalized(percent)
     -- convert to raw units
     new_last_sleep = convert_sleep_percent_to_raw(new_last_sleep_normal)
 
+	-- clamp to some hard set limits
+	new_last_sleep = clamp(new_last_sleep, CLAMP_MIN, CLAMP_MAX)
+
     set_last_sleep(new_last_sleep)
 end
 
---#endregion
-
---#region debug
--- MCM option to enable per mod debugging
-DEBUG = true
-
-dbg_print = function(msg, ...)
-	if not ym_debug then
-		return
-	end
-
-	ym_debug.set_modname("GAMMA Customize Survival Needs")
-	ym_debug.dbg_print(msg, ...)
-end
-
-dbg_dump = function(o)
-	if not ym_debug then
-		return
-	end
-
-	return ym_debug.dbg_dump(o)
-end
-
-newline = function()
-	if not ym_debug then
-		return
-	end
-	ym_debug.dbg_newline()
-end
 --#endregion
