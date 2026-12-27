@@ -621,7 +621,7 @@ function set_blur_3_normal(new_blur_3_normal)
 end
 
 function set_blur_4_normal(new_blur_4_normal)
-	if new_blur_4_normal < 4.00 then return end
+	-- if new_blur_4_normal < 4.00 then return end
 	local new_blur_4 = (1 - (new_blur_4_normal / 100)) * get_sleep_normal_scale()
 	set_blur_4(new_blur_4)
 end
@@ -688,13 +688,15 @@ function advance_sleep_by_hour(hours)
 	local last_sleep = get_last_sleep()
 	local force_slp = get_force_slp()
 
+    if not last_sleep then return end
+
 	local in_hours_awake = 0
 	-- banjajis realistic body needs patch
 	if actor_status_sleep.get_in_hour_awake then
 		in_hours_awake = actor_status_sleep.get_in_hour_awake() or 0
 	else
 		-- immersive sleep patch
-		in_hours_awake = up_sleep_per_hr or 0
+		in_hours_awake = get_up_sleep_per_hr() or 0
 	end
 
 	local amount_sleep_to_increase = in_hours_awake * hours
@@ -718,6 +720,16 @@ end
 function convert_sleep_percent_to_raw(sleep_percent)
     local sleep_units = (1 - (sleep_percent/100)) * get_sleep_normal_scale()
     return sleep_units
+end
+
+
+--- Normalize a raw last_sleep
+---@param units number 
+function convert_raw_to_sleep_percent(units)
+	local scale = get_sleep_normal_scale()
+	local perc = normalize_100(units, CLAMP_MIN, scale)
+
+	return perc
 end
 
 ---Change sleep stat by some percent number
