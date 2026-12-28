@@ -1,0 +1,5 @@
+assert(zz_ym_gamma_customize_sleep, "\n\n"..
+    "! zz_ym_gamma_custom_sleep_mcm.script requires zz_ym_gamma_customize_sleep, which does not exist!\n\n"
+)
+
+base_tree = zz_ym_gamma_custom_needs_base_mcm.mcm_tree

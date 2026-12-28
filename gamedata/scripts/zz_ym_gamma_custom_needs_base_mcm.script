@@ -1,0 +1,34 @@
+--[[
+    Base MCM for Customizable Survival Needs
+    Each module adds its own subsystems (one section for thirst, one for satiety, etc)
+--]]
+Tree = mcm_builder.Tree
+Page = mcm_builder.Page
+Checkbox = mcm_builder.Checkbox
+Title = mcm_builder.Title
+Line = mcm_builder.Line
+Description = mcm_builder.Description
+
+mcm_tree = Tree.new("Custom_Survival_Needs")
+local intro_page = Page.new("Intro")
+local intro_title = Title.new("intro_title"):text("Custom Survival Needs"):color(200, 100, 50, 255)
+local intro_descr = Description.new("intro_descr"):text("introduction description filler")
+intro_page:add(intro_title)
+intro_page:add(Line.new())
+intro_page:add(intro_descr)
+
+mcm_tree:add_page(intro_page)
+
+mcm_pages = {}
+
+function on_mcm_load()
+	table.sort(mcm_pages)
+
+	if mcm_pages and #mcm_pages > 0 then
+		for _, p in spairs(mcm_pages) do
+			mcm_tree:add_page(p)
+		end
+	end
+
+	return mcm_tree:build()
+end
