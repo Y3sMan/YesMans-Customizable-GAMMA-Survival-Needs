@@ -19,6 +19,24 @@ intro_page:add(intro_descr)
 
 mcm_tree:add_page(intro_page)
 
+
+-- local Trackbar = mcm_builder.Trackbar
+
+-- base_tree = zz_ym_customize_needs_base_mcm.mcm_tree
+-- sub_tree = mcm_tree:subtrees("sleep")
+-- sub_page = sub_tree:pages("sleep_p1")
+-- trackbar1 = Trackbar.new("trackbar1"):minmax(0,3):default(0)
+-- sub_page:add(trackbar1)
+
+
+-- sleep_page = Page.new("sleep")
+-- trackbar1 = Trackbar.new("trackbar1"):minmax(0,3)
+-- :default(0)
+
+-- sleep_page:add(trackbar1)
+-- mcm_tree:add_page(sleep_page)
+
+
 mcm_pages = {}
 
 function on_mcm_load()

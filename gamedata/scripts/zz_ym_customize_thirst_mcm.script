@@ -1,0 +1,19 @@
+assert(zz_ym_customize_thirst, "\n\n"..
+    "! zz_ym_customize_thirst_mcm.script requires zz_ym_customize_thirst, which does not exist!\n\n"
+)
+assert(actor_status_thirst, "\n\n"..
+    "! zz_ym_customize_thirst_mcm.script requires actor_status_thirst, which does not exist!\n\n"
+)
+
+local Trackbar = mcm_builder.Trackbar
+
+base_tree = zz_ym_customize_needs_base_mcm.mcm_tree
+sub_tree = base_tree:subtrees("thirst")
+sub_page = sub_tree:pages("thirst_p1")
+trackbar1 = Trackbar.new("trackbar1"):minmax(0,3):default(0)
+sub_page:add(trackbar1)
+
+
+
+
+

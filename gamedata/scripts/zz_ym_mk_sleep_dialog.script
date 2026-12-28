@@ -1,6 +1,6 @@
 local _testandshow
 local _onbuttonsleep
-local sleep_script = zz_ym_gamma_customize_sleep
+local sleep_script = zz_ym_customize_sleep
 
 function create()
     _testandshow = ui_sleep_dialog.UISleep.TestAndShow
