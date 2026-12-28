@@ -1,6 +1,8 @@
------- debug vars
-local dbg_print, dbg_dump, newline
-------
+--#region debug stuff
+	local logger = ym_debug.logger("YesMan's Customizable Survival Needs: Inventory Item Stats:")
+	dbg_print = logger.debug
+--#endregion
+
 
 local _override_stats_table 
 local _updatestats 
@@ -13,9 +15,6 @@ local sleep_script = nil
 local thirst_script = nil
 local satiety_script = nil
 
-local function init()
-
-end
 
 
 -- change how the sleep stat in an item is *displayed*
@@ -145,25 +144,25 @@ function on_game_start()
     end
     if zz_ym_gamma_customize_sleep then sleep_script = zz_ym_gamma_customize_sleep end
 end
---#region debug
--- MCM option to enable per mod debugging
-local DEBUG = true
+-- --#region debug
+-- -- MCM option to enable per mod debugging
+-- local DEBUG = true
 
-dbg_print = function(msg,...)
-    if not ym_debug then return end
+-- dbg_print = function(msg,...)
+--     if not ym_debug then return end
 
-    ym_debug.set_modname("Banjajis sleep GAMMA Patch")
-    ym_debug.dbg_print(msg,...)
-end
+--     ym_debug.set_modname("Banjajis sleep GAMMA Patch")
+--     ym_debug.dbg_print(msg,...)
+-- end
 
-dbg_dump = function(o)
-    if not ym_debug then return end
+-- dbg_dump = function(o)
+--     if not ym_debug then return end
 
-    return ym_debug.dbg_dump(o)
-end
+--     return ym_debug.dbg_dump(o)
+-- end
 
-newline = function ()
-    if not ym_debug then return end
-    ym_debug.dbg_newline()
-end
---#endregion
+-- newline = function ()
+--     if not ym_debug then return end
+--     ym_debug.dbg_newline()
+-- end
+-- --#endregion

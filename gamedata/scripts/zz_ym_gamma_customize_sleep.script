@@ -3,20 +3,25 @@
     and exports them using belows global funcs
     Also has setter functions to change those vars
 --]]
+
+assert(actor_status_sleep, "\n\n"..
+	"! zz_ym_gamma_customize_sleep.script requires actor_status_sleep, which does not exist!\n\n"
+)
+
 --#region debug stuff
-local debug_msgs = true
-
 if ym_debug then
-	-- import all funcs from dbg
-	for k, v in pairs(ym_debug) do
-		if (type(v) == "function") and not ym_debug.skip_funcs[v] then
-			this[k] = v
-		end
-	end
-end
+	-- -- import all funcs from dbg
+	-- for k, v in pairs(ym_debug) do
+	-- 	if (type(v) == "function") and not ym_debug.skip_funcs[v] then
+	-- 		this[k] = v
+	-- 	end
+	-- end
 
-DBG_MODNAME = "YesMan's Customizable Survival Needs"
-SHOW_DBG_MSGS = true
+	local logger = ym_debug.logger("YesMan's Customizable Survival Needs")
+	logger.show_dbg_msgs = true
+	dbg_print = function(output,...)  logger:debug(output,...) end
+
+end
 
 --#endregion
 
@@ -428,6 +433,7 @@ function set_last_sleep(new_last_sleep)
 	if not new_last_sleep or new_last_sleep < 0 then
 		return
 	end
+	info("set_last_sleep called: old last_sleep = %s, new last_sleep = %s", actor_status_sleep.last_sleep, new_last_sleep)
 	actor_status_sleep.last_sleep = new_last_sleep
 end
 
