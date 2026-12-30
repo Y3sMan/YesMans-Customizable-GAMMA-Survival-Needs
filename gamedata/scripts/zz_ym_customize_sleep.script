@@ -4,11 +4,67 @@
     Also has setter functions to change those vars
 --]]
 
-assert(actor_status_sleep, "\n\n"..
-	"! zz_ym_gamma_customize_sleep.script requires actor_status_sleep, which does not exist!\n\n"
-)
+-- assert(actor_status_sleep, "\n\n"..
+-- 	"! zz_ym_customize_sleep.script requires actor_status_sleep, which does not exist!\n\n"
+-- )
 
---#region debug stuff
+
+--#region DEBUG----------------------------------------
+local dbg_modname = "YesMan's Customizable Survival Needs"
+local show_dbg_msgs = true
+
+local function log(log_type, output,...)
+	if not show_dbg_msgs then return end
+
+	if (not output) then 
+		output = " [output == NIL] "
+		callstack()
+	end
+	
+	-- pulled from _g.script
+	-- more var subbing
+	if (select('#',...) >= 1) then
+		local i = 0
+		local p = {...}
+		local function sr(a)
+			i = i + 1
+			if (type(p[i]) == 'userdata') then
+				if (p[i].x and p[i].y) then
+					return vec_to_str(p[i])
+				end
+				return 'userdata'
+			end
+			return tostring(p[i])
+		end
+		output = string.gsub(output,"%%s",sr)
+	end
+
+	printf("![%s] %s: %s",dbg_modname,log_type, output,...)
+end
+
+function debug(output,...)
+	if not show_dbg_msgs then return end
+	log("DEBUG", output,...)
+end
+
+function info(output,...)
+	log("INFO ", output,...)
+end
+
+function warn(output,...)
+	log("WARN ", output,...)
+end
+
+function error(output,...)
+	log("ERROR", output,...)
+end
+
+dbg_print = debug
+
+--#endregion
+
+--#region DEV stuff
+
 if ym_debug then
 	-- -- import all funcs from dbg
 	-- for k, v in pairs(ym_debug) do
@@ -17,9 +73,9 @@ if ym_debug then
 	-- 	end
 	-- end
 
-	local logger = ym_debug.logger("YesMan's Customizable Survival Needs")
+	logger = ym_debug.logger("YesMan's Customizable Survival Needs: DEV")
 	logger.show_dbg_msgs = true
-	dbg_print = function(output,...)  logger:debug(output,...) end
+	debug = function(output,...) logger:debug(output,...) end
 
 end
 

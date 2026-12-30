@@ -1,5 +1,247 @@
-assert(zz_ym_gamma_customize_sleep, "\n\n"..
-    "! zz_ym_gamma_custom_sleep_mcm.script requires zz_ym_gamma_customize_sleep, which does not exist!\n\n"
+assert(zz_ym_customize_sleep, "\n\n"..
+    "! zz_ym_customize_sleep_mcm.script requires zz_ym_customize_sleep, which does not exist!\n\n"
+)
+assert(actor_status_sleep, "\n\n"..
+    "! zz_ym_customize_sleep_mcm.script requires actor_status_sleep, which does not exist!\n\n"
 )
 
-base_tree = zz_ym_gamma_custom_needs_base_mcm.mcm_tree
+--#region debug stuff
+-- import all funcs from dbg
+for k,v in pairs(ym_debug) do
+    if (type(v) == "function") and (not ym_debug.skip_funcs[v]) then 
+
+    this[k] = v
+
+    end
+end
+
+
+DBG_MODNAME = "Sleep MCM"
+SHOW_DBG_MSGS = true
+
+--#endregion
+
+
+--------------------------------------------
+--#region MCM Stuff
+--------------------------------------------
+
+
+local Trackbar = mcm_builder.Trackbar
+
+base_tree = zz_ym_customize_needs_base_mcm.mcm_tree
+sub_tree = base_tree:subtrees("sleep")
+sub_page = sub_tree:pages("sleep_p1")
+
+local sleep_script = zz_ym_customize_sleep
+local defaults = {
+	["eat_sleepiness_mult2"] = sleep_script.get_default_eat_sleepiness_mult2(),
+	["in_hour_normal"] = sleep_script.get_default_in_hour_normal(),
+	["allow_sleep_normal"] = sleep_script.get_default_allow_sleep_normal(),
+	["start_blur_1_normal"] = sleep_script.get_default_start_blur_1_normal(),
+	["start_blur_2_normal"] = sleep_script.get_default_start_blur_2_normal(),
+	["start_blur_3_normal"] = sleep_script.get_default_start_blur_3_normal(),
+	["start_blur_4_normal"] = sleep_script.get_default_start_blur_4_normal(),
+	["force_normal"] = sleep_script.get_default_force_normal(),
+	["up_sleep_per_hr_normal"] = sleep_script.get_default_up_sleep_per_hr_normal(),
+    -- ["sleep_normal_scale"] = sleep_script.get_default_normal_scale(),
+    -- ["percent0"] = sleep_script.get_default_percent0(),
+    -- ["percent100"] = sleep_script.get_default_percent100()
+}
+
+-- round decimals of defaults to 2 places
+for i,v in spairs(defaults) do 
+    defaults[i] = round_idp(v, 2)
+end
+
+--TODO: separate page for scale; emphasize how drastic its consequences are
+-- 
+
+settings = {
+    -- ["normal_scale_units"] = {
+    --     min = 0, max = 10000, default = defaults["sleep_normal_scale"], increments = 0.01, callback={ function(v) sleep_script.set_sleep_normal_scale(v) update_mk_patches() end }
+    -- },
+    ["eat_sleepiness_mult2"] = {
+        min = 0, max = 100, default = defaults["eat_sleepiness_mult2"], increments = 0.01, callback={function(v) sleep_script.set_eat_sleepiness_mult2(v) update_mk_patches() end}, getter=sleep_script.get_eat_sleepiness_mult2
+    },
+    ["in_hour_normal"] = {
+        min = 0, max = 100, default = defaults["in_hour_normal"], increments = 0.01, callback={function(v) sleep_script.set_in_hour_normal(v) end}, getter=sleep_script.gt_in_hour_normal
+    },
+    ["start_blur_1"] = {
+        min = 0, max = 100, default = defaults["start_blur_1_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_1_normal(v) end}, getter=sleep_script.get_start_blur_1_normal
+    },
+    ["start_blur_2"] = {
+        min = 0, max = 100, default = defaults["start_blur_2_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_2_normal(v) end}, getter=sleep_script.get_start_blur_2_normal
+    },
+    ["start_blur_3"] = {
+        min = 0, max = 100, default = defaults["start_blur_3_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_3_normal(v) end}, getter=sleep_script.get_start_blur_3_normal
+    },
+    ["start_blur_4"] = {
+        min = 0, max = 100, default = defaults["start_blur_4_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_4_normal(v) end}, getter=sleep_script.get_start_blur_4_normal
+    },
+    ["force"] = {
+        min = -100, max = 100, default = defaults["force_normal"], increments = 1.00, callback={function(v) sleep_script.set_force_normal(v) end}, getter=sleep_script.get_force_normal
+    },
+    --["force_slp"] = {
+        --min = -100, max = 100, default = defaults["force_slp_normal"], increments = 1.00, callback={function(v) sleep_script.set_force_slp_normal(v) end}
+    --},
+    ["up_sleep_per_hr_normal"] = {
+        min = 0, max = 100, default = defaults["up_sleep_per_hr_normal"], increments = 0.01, callback={function(v) sleep_script.set_up_sleep_per_hr_normal(v) end}, getter=sleep_script.get_up_sleep_per_hr_normal
+    },
+    ["allow_sleep"] = {
+        min = 0, max = 100, default = defaults["allow_sleep_normal"], increments = 0.01, callback={function(v) sleep_script.set_allow_sleep_normal(v) end}, getter=sleep_script.get_allow_sleep_normal
+    },
+    -- ["percent0"] = {
+    --     min = 0, max = 10001, default = defaults["percent0"], increments = 1, callback={function(v) sleep_script.set_percent0(v) update_mk_patches() end}
+    -- },
+    -- ["percent100"] = {
+    --     min = 0, max = 10001, default = defaults["percent100"], increments = 1, callback={function(v) sleep_script.set_percent100(v) update_mk_patches() end}
+    -- }
+}
+
+-- add all trackbars to the page
+-- and store them in widgets for later access
+widgets = {}
+for id, v in spairs(settings) do
+    w = Trackbar.new(id):minmax(v.min, v.max):default(v.default):increment(v.increments):callback(v.callback)
+    widgets[id] = sub_page:settings(w)
+end
+
+--#endregion--------------------------------
+
+
+--#region Monkey Patches
+------------------------------------------------
+---Update ish_item_stats and ui_inventory to use the correct vars
+------------------------------------------------
+
+local _override_stats_table 
+local ish_overridden = false
+local _updatestats 
+local _on_option_change 
+local eat_sleepiness_mul = 1
+local scale = 8750 -- scale by which to scale our last_sleep stat and the item's sleepiness stat --normally start_blur_4
+local magnitude = -1
+local eat_multiplier_2 = 1
+local sleep_script = nil
+local thirst_script = nil
+local satiety_script = nil
+
+function mk_ish_item_stats()
+    if ish_item_stats and actor_status_sleep then
+
+        -- _override_stats_table = ish_item_stats.override_stats_table
+        if not _override_stats_table then _override_stats_table = ish_item_stats.override_stats_table  end 
+        ish_item_stats.override_stats_table = function()
+            if _override_stats_table then _override_stats_table() else return end
+
+            local _booster_tble = utils_ui.stats_table["booster"]
+            local _eat_sleepiness_tbl = _booster_tble["eat_sleepiness"]
+            local _magnitude = _eat_sleepiness_tbl.magnitude
+            dbg_print("booster stats magnitude = %s", _magnitude)
+
+            local eat_sleepiness_tbl = _eat_sleepiness_tbl
+
+            eat_sleepiness_mul = zz_ym_customize_sleep.get_eat_sleepiness_mult1() or 1
+            scale = zz_ym_customize_sleep.FORCE_SLP or 1
+            magnitude = (-100 * eat_sleepiness_mul / scale) or -1
+
+            dbg_print("eat_sleepiness_mul = %s", eat_sleepiness_mul)
+            dbg_print("start_blur_4  = %s", scale)
+            dbg_print("new booster stats magnitude = %s", magnitude)
+
+            eat_sleepiness_tbl.magnitude = magnitude
+            utils_ui.stats_table["booster"]["eat_sleepiness"] = eat_sleepiness_tbl
+        end
+
+        ish_item_stats.override_stats_table()
+    end
+end
+
+-- undo monkey patch
+function destroy_ish_mk()
+    if ish_item_stats and _override_stats_table then ish_item_stats.override_stats_table = _override_stats_table end
+end
+
+function mk_ui_inventory_UpdateStats()
+    -- if ui_inventory and ui_inventory.UIInventory and ui_inventory.UIInventory.UpdateStats then
+        if not _updatestats then _updatestats = ui_inventory.UIInventory.UpdateStats end
+        local perc = "%"
+
+		function ui_inventory.UIInventory:UpdateStats()
+            if _updatestats then _updatestats(self) end
+            -- use our normal scale to make the normalized sleep stat
+            -- local last_sleep = sleep_script.get_last_sleep()
+			-- local scale = sleep_script.get_last_sleep_normal()
+            -- local sleep_percent = last_sleep / sleep_script.get_percent0()
+            -- local sleep_percent = last_sleep / scale
+			-- local display_sleep = 1 - sleep_percent
+            local display_sleep = sleep_script.get_last_sleep_normal()
+
+            -- remove clamp, so sleep stat can be < 0, which already happens in GAMMA but the game just hides it from you by clamping to 0
+			self.stat["sleep"].text:SetText(strformat("%s%s", math.floor(display_sleep * 100), perc))
+		end
+    -- end
+end
+
+function destroy_UpdateStats_mk()
+    if _updatestats then ui_inventory.UIInventory.UpdateStats = _updatestats end
+end
+
+function update_mk_patches()
+    mk_ish_item_stats()
+    mk_ui_inventory_UpdateStats()
+end
+
+function destroy_mk_patches()
+    destroy_ish_mk()
+    destroy_UpdateStats_mk()
+end
+
+
+--- Update current values from new MCM settings
+function update_settings_from_mcm()
+    if widgets then
+        for _,v in pairs(widgets) do
+            local val = v:get()
+            assert(type(v.functor) == "table", "widget is not a table")
+            assert(type(v.functor[1] == "function"), "setting.functor is not a function")
+            -- debug("functors = %s", dbg_dump(v.functor))
+            v.functor[1](val)
+        end
+    end
+end
+
+--- Update MCM settings based on current set values; can be used to refresh the MCM
+function update_mcm_settings()
+    if widgets then
+        for _, v in pairs(widgets) do
+            assert(type(v.getter) == "function", "widget.getter is not a function")
+            local val = v.getter()
+            v:set(val)
+        end
+    end
+end
+--#endregion
+
+------------------------------------------------
+--#region Callbacks
+------------------------------------------------
+
+function on_first_update()
+    update_settings_from_mcm()
+    update_mk_patches()
+end
+
+
+function on_game_start()
+    -- set old values for mks
+    _override_stats_table = ish_item_stats and ish_item_stats.override_stats_table or nil
+    _updatestats = ui_inventory.UIInventory.UpdateStats or nil
+
+    RegisterScriptCallback("actor_on_first_update", on_first_update)
+    if zz_ym_customize_sleep then sleep_script = zz_ym_customize_sleep end
+end
+
+
+--#endregion
