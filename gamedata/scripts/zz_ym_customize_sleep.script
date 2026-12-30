@@ -101,7 +101,7 @@ local default_force_slp = FORCE_SLP
 local default_sleep_chk = 300
 local default_itn_mul = 0.001
 local default_eat_sleepiness_mult1 = 2000
--- local default_eat_sleepiness_mult2 = 1
+local default_eat_sleepiness_mult2 = 1
 
 -- how many times the sleep_chk runs in 16 hours
 -- 1 hour (3600 seconds) divided by time between each sleep value increase
@@ -149,7 +149,7 @@ local up_sleep_per_hr_normal = default_up_sleep_per_hr_normal
 
 local sleep_chk_per_hr = default_sleep_chk_per_hr
 local up_sleep_per_hr = default_up_sleep_per_hr
--- local eat_sleepiness_mult2 = default_eat_sleepiness_mult2
+local eat_sleepiness_mult2 = default_eat_sleepiness_mult2
 
 --#endregion
 
@@ -290,9 +290,9 @@ function get_default_eat_sleepiness_mult1()
 	return default_eat_sleepiness_mult1 or 0
 end
 
--- function get_default_eat_sleepiness_mult2()
--- 	return default_eat_sleepiness_mult2 or 0
--- end
+function get_default_eat_sleepiness_mult2()
+	return default_eat_sleepiness_mult2 or 0
+end
 
 function get_default_allow_sleep()
 	return default_allow_sleep_units or 0
@@ -601,46 +601,38 @@ end
 --- This multiplies by an item's eat_sleepiness property and subtracts from player's last_sleep stat
 ---@param new_eat_sleepiness_mult1 any
 function set_eat_sleepiness_mult1(new_eat_sleepiness_mult1)
+	-- if not error_checker("set_eat_sleepiness_mult1", new_eat_sleepiness_mult1) then return end
+	if (type(new_eat_sleepiness_mult1) ~= "number") or (new_eat_sleepiness_mult1 < 0) then
+		callstack()
+		error("Invalid Value: %s received bad parameter. Attempted Value = %s ; Value is nil or is less than 0", "set_eat_sleepiness_mult1", tostring(new_eat_sleepiness_mult1))
+		return
+	end
+	info("Setting eat_sleepiness_mul: old value = %s, new value = %s", actor_status_sleep.eat_sleepiness_mul, new_eat_sleepiness_mult1)
 	actor_status_sleep.eat_sleepiness_mul = new_eat_sleepiness_mult1
 end
 
--- ~~TODO: change how mult2 interacts with mult1~~
--- Only use this func to change the scale of consumables' and their eat_sleepiness stat
--- Scales off GAMMA's hardcoded eat_sleepiness_mul = 2000
--- Of Course, eat_sleepiness_mul is available as an export, for finer control, but
--- itll lead to some weirdness, especially with mcm usage
+--- eat_sleepiness_mult2 is what the MCM uses. Multiplies default_eat_sleepiness_mult1 (2000). Allows simplier changing in MCM
+--- 
+--- The reason we use the default value here is we *set* eat_sleepiness_mul in actor_status_sleep in this func. If we kept pulling eat_sleepiness_mul in to multiply, we'd have an exponentially growing problem
+---@param new_eat_sleepiness_mult2 number: nonzero, positive integer. Normal ranges are from 0-5
 function set_eat_sleepiness_mult2(new_eat_sleepiness_mult2)
-	-- takes values in 0 < new_eat_sleepiness_mult2 < 5
-	if new_eat_sleepiness_mult2 < 0.01 or new_eat_sleepiness_mult2 > 5.00 then
+	if (type(new_eat_sleepiness_mult2) ~= "number") or (new_eat_sleepiness_mult2 < 0) then
+		callstack()
+		error("Invalid Value: %s received bad parameter. Attempted Value = %s ; Value is nil or is less than 0", "set_eat_sleepiness_mult2", tostring(new_eat_sleepiness_mult2))
 		return
 	end
+	info("set_eat_sleepiness_mult2 called: old eat_sleepiness_mult2 = %s, new eat_sleepiness_mult2 = %s", eat_sleepiness_mult2, new_eat_sleepiness_mult2)
 
 	eat_sleepiness_mult2 = new_eat_sleepiness_mult2
-	-- always scale off GAMMA's default mul1
-	mult1 = get_default_eat_sleepiness_mult1() or 1
-	set_eat_sleepiness_mult1(mult1 * eat_sleepiness_mult2)
-end
 
--- SPECIAL FUNCTIONS just for the food mults
--- scales them around GAMMA's vanilla values:
--- eat_sleepiness_mul = 2000
--- pretty much used for mcm conversion basically
---
--- the final function that will actually be used
--- incorporates new_eat_thirstiness_mult2, a multiplier from the mcm
--- for better fine-tuned control
+	info("Updating eat_sleepiness_mult as well")
 
--- under revision
-function set_eat_sleepiness_mult_total(new_eat_sleepiness_mult1, new_eat_sleepiness_mult2)
-	printf("!set_eat_sleepiness_mult_total is under revision. See 'set_eat_sleepiness_mult2'.")
-	-- eat_sleepiness_mult2 is the multiplier from mcm
-	-- local eat_sleep_mul = get_eat_sleepiness_mult1() or 1
-	-- new_eat_sleepiness_mult1 = new_eat_sleepiness_mult1 or eat_sleep_mul
-
-	-- set_eat_sleepiness_mult1(new_eat_sleepiness_mult2)
-	-- set_eat_sleepiness_mult1(new_eat_sleepiness_mult1)
-
-	-- actor_status_sleep.eat_sleepiness_mul = new_eat_sleepiness_mult1 * new_eat_sleepiness_mult2
+	-- use default_eat_sleepiness_mult1 instead of the eat_sleepiness_mul value in actor_status_sleep
+	-- bc we are going to be *setting* the var in actor_status_sleep
+	local mult1 = get_default_eat_sleepiness_mult1()
+	local new_mul = mult1 * new_eat_sleepiness_mult2
+	-- actor_status_sleep.eat_sleepiness_mul = new_mul
+	set_eat_sleepiness_mult1(new_mul)
 end
 
 -- the functions that the mcm will interact with
