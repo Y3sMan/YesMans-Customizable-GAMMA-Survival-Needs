@@ -438,6 +438,8 @@ function get_blur_4_normal()
 end
 --#endregion
 
+--#region new functions
+
 --- Amount the last_sleep% increases per in-game hour
 --- @return number
 function get_up_sleep_per_hr_normal()
@@ -470,6 +472,8 @@ function get_allow_sleep_normal()
 
 	return perc
 end
+
+--#endregion
 
 --#endregion
 
