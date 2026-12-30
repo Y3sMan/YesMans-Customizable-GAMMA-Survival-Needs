@@ -1,6 +1,6 @@
---#region debug stuff
+--#region DEV stuff
 	local logger = ym_debug.logger("YesMan's Customizable Survival Needs: Inventory Item Stats:")
-	dbg_print = logger.debug
+	dbg_print = function(msg,...) logger:debug(msg,...) end
 --#endregion
 
 
@@ -20,41 +20,7 @@ local satiety_script = nil
 -- change how the sleep stat in an item is *displayed*
 -- does not change how much an item increases/decreases sleep stat
 function create()
-    if ish_item_stats and actor_status_sleep then
 
-        _override_stats_table = ish_item_stats.override_stats_table
-        ish_item_stats.override_stats_table = function()
-            if _override_stats_table then _override_stats_table() else return end
-            -- if _on_option_change then _on_option_change() else return end
-
-            local _booster_tble = utils_ui.stats_table["booster"]
-            local _eat_sleepiness_tbl = _booster_tble["eat_sleepiness"]
-            local _magnitude = _eat_sleepiness_tbl.magnitude
-            dbg_print("booster stats magnitude = %s", _magnitude)
-
-            local eat_sleepiness_tbl = _eat_sleepiness_tbl
-
-            eat_sleepiness_mul = zz_ym_gamma_customize_sleep.get_eat_sleepiness_mult1() or 1
-            scale = zz_ym_gamma_customize_sleep.get_sleep_normal_scale() or 1
-            magnitude = (-100 * eat_sleepiness_mul / scale) or -1
-
-            -- dbg_print("eat_multiplier_2 = %s", actor_status_sleep.get_eat_multiplier_2() or -1)
-            -- local eat_multiplier_2 = ui_mcm.get("banjajis_realistic_bodily_needs/sleep_eat_multiplier_2") or -1
-            -- dbg_print("direct from mcm eat_multiplier_2 = %s", eat_multiplier_2)
-
-            -- actor_status_sleep.set_eat_multiplier_2(eat_multiplier_2)
-            -- dbg_print("overwrite eat_multiplier_2 = %s", actor_status_sleep.get_eat_multiplier_2() or -1)
-
-            dbg_print("eat_sleepiness_mul = %s", eat_sleepiness_mul)
-            dbg_print("start_blur_4  = %s", scale)
-            dbg_print("new booster stats magnitude = %s", magnitude)
-
-            eat_sleepiness_tbl.magnitude = magnitude
-            utils_ui.stats_table["booster"]["eat_sleepiness"] = eat_sleepiness_tbl
-        end
-
-        -- ish_item_stats.override_stats_table()
-    end
 end
 
 
@@ -65,6 +31,7 @@ function destroy()
 end
 
 
+--- Update sleep stat in inventory to use our normal_scale
 function create2()
 --[[
 
@@ -88,7 +55,7 @@ function create2()
 
         -- Sleep bar
         -- local sleep = sleep_script.get_last_sleep()
-        -- local sleep_scale = sleep_script.get_sleep_normal_scale()
+        -- local sleep_scale = sleep_script. get_force_slp()
         local sleep_percent = sleep_script.get_last_sleep_normal()
         local display_sleep = sleep_percent / 100
         -- decimal = 1 - decimal
@@ -142,7 +109,7 @@ function on_game_start()
     if ui_inventory then
         -- RegisterScriptCallback("actor_on_first_update", init()) -- Load MCM settings at the start of session
     end
-    if zz_ym_gamma_customize_sleep then sleep_script = zz_ym_gamma_customize_sleep end
+    if zz_ym_customize_sleep then sleep_script = zz_ym_customize_sleep end
 end
 -- --#region debug
 -- -- MCM option to enable per mod debugging
