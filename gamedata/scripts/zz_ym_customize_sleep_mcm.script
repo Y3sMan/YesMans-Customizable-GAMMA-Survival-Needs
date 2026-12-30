@@ -142,12 +142,12 @@ function mk_ish_item_stats()
 
             local eat_sleepiness_tbl = _eat_sleepiness_tbl
 
-            eat_sleepiness_mul = zz_ym_customize_sleep.get_eat_sleepiness_mult1() or 1
-            scale = zz_ym_customize_sleep.FORCE_SLP or 1
+            eat_sleepiness_mul = sleep_script.get_eat_sleepiness_mult1() or 1
+            scale = sleep_script.get_sleep_normal_scale()
             magnitude = (-100 * eat_sleepiness_mul / scale) or -1
 
             dbg_print("eat_sleepiness_mul = %s", eat_sleepiness_mul)
-            dbg_print("start_blur_4  = %s", scale)
+            dbg_print("scale  = %s", scale)
             dbg_print("new booster stats magnitude = %s", magnitude)
 
             eat_sleepiness_tbl.magnitude = magnitude
@@ -170,16 +170,11 @@ function mk_ui_inventory_UpdateStats()
 
 		function ui_inventory.UIInventory:UpdateStats()
             if _updatestats then _updatestats(self) end
-            -- use our normal scale to make the normalized sleep stat
-            -- local last_sleep = sleep_script.get_last_sleep()
-			-- local scale = sleep_script.get_last_sleep_normal()
-            -- local sleep_percent = last_sleep / sleep_script.get_percent0()
-            -- local sleep_percent = last_sleep / scale
-			-- local display_sleep = 1 - sleep_percent
-            local display_sleep = sleep_script.get_last_sleep_normal()
+            local display_sleep = sleep_script.get_last_sleep_normal() / 100
 
             -- remove clamp, so sleep stat can be < 0, which already happens in GAMMA but the game just hides it from you by clamping to 0
-			self.stat["sleep"].text:SetText(strformat("%s%s", math.floor(display_sleep * 100), perc))
+            -- and use round_idp instead of floor, it doesn't inexplicably round *up* when it shouldn't (2.2 -> 3 ??)
+			self.stat["sleep"].text:SetText(strformat("%s%s", round_idp(display_sleep*100, 0), perc))
 		end
     -- end
 end
