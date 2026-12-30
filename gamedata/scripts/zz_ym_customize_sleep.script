@@ -83,6 +83,9 @@ end
 
 --#region variables-----------------------------------------------------------------------------------------------------------------
 
+-- GLOBAL
+FORCE_SLP = 10001 -- max value last_sleep can hit
+
 --#region defaults
 --
 -- These defaults are based on 0.9.4 of GAMMA and its Sleep Balance addon
@@ -93,7 +96,7 @@ local default_start_blur_2 = 6250
 local default_start_blur_3 = 7500
 local default_start_blur_4 = 8750
 local default_force = 9000
-local default_force_slp = 10001
+local default_force_slp = FORCE_SLP
 
 local default_sleep_chk = 300
 local default_itn_mul = 0.001
@@ -152,7 +155,7 @@ local up_sleep_per_hr = default_up_sleep_per_hr
 
 --#region Misc
 local CLAMP_MIN = 0
-local CLAMP_MAX = 10000
+local CLAMP_MAX = FORCE_SLP
 
 --#endregion
 
@@ -193,13 +196,15 @@ function get_blur_4()
 end
 
 -- get force sleep
-function get_force_1()
+function get_force()
 	return actor_status_sleep.force or 0
 end
 
-function get_force_slp()
-	return actor_status_sleep.force_slp or 0
-end
+-- ---Returns force_slp. Will not be changed. This is the max value last_sleep can reach, and will be used to normalize all other numbers
+-- ---@return number: 10001
+-- function get_force_slp()
+-- 	return actor_status_sleep.force_slp or 10001
+-- end
 
 -- get sleep check
 function get_sleep_chk()
@@ -261,13 +266,14 @@ function get_default_start_blur_4()
 end
 
 -- get force sleep
-function get_default_force_1()
+function get_default_force()
 	return default_force or 0
 end
 
-function get_default_force_slp()
-	return default_force_slp or 0
-end
+---Deprecated
+-- function get_default_force_slp()
+-- 	return default_force_slp or 0
+-- end
 
 -- get sleep.default_check
 function get_default_sleep_chk()
@@ -317,6 +323,14 @@ end
 function get_default_start_blur_4_normal()
 	return default_start_blur_4_normal
 end
+
+function get_default_force_normal()
+	return default_force_normal
+end
+
+-- function get_default_force_slp_normal()
+	-- return default_force_slp_normal
+-- end
 
 function get_default_up_sleep_per_hr_normal()
 	return default_up_sleep_per_hr_normal
@@ -520,13 +534,19 @@ function set_blur_4(new_start_blur_4)
 end
 
 -- set force sleep
-function set_force_1(new_force)
+function set_force(new_force)
+	if not units_checker("set_force", new_force) then return end
+	info("set_force called: old force = %s, new force = %s", actor_status_sleep.force, new_force)
 	actor_status_sleep.force = new_force
 end
 
-function set_force_slp(new_force_slp)
-	actor_status_sleep.force_slp = new_force_slp
-end
+--DEPRECATED
+-- function set_force_slp(new_force_slp)
+-- 	if not error_checker("set_force_slp", new_force_slp) then return end
+-- 	warn("set_force_slp is deprecated, and there is no alternative.")
+	-- info("set_force_slp called: old force_slp = %s, new force_slp = %s", actor_status_sleep.force_slp, new_force_slp)
+	-- actor_status_sleep.force_slp = new_force_slp
+-- end
 
 -- set sleep check
 function set_sleep_chk(new_sleep_chk)
@@ -741,7 +761,6 @@ function advance_sleep_by_hour(hours)
 	end
 
 	local last_sleep = get_last_sleep()
-	local force_slp = get_force_slp()
 
 	if not last_sleep then
 		return
@@ -760,11 +779,7 @@ function advance_sleep_by_hour(hours)
 
 	last_sleep = last_sleep + amount_sleep_to_increase
 
-	if last_sleep < 0 then
-		last_sleep = 0
-	elseif last_sleep > force_slp then
-		last_sleep = force_slp
-	end
+	last_sleep = clamp(last_sleep, CLAMP_MIN, CLAMP_MAX)
 
 	set_last_sleep(last_sleep)
 
