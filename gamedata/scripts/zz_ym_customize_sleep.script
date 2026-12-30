@@ -129,10 +129,13 @@ local default_in_hour_normal = (default_in_hour / default_normal_scale) * 100 --
 local default_allow_sleep_normal = 90.00
 local default_allow_sleep_units = (default_normal_scale * ((100.00 - default_allow_sleep_normal) / 100)) or 875
 
-local default_start_blur_1_normal = (1 - (default_start_blur_1 / default_normal_scale)) * 100
-local default_start_blur_2_normal = (1 - (default_start_blur_2 / default_normal_scale)) * 100
-local default_start_blur_3_normal = (1 - (default_start_blur_3 / default_normal_scale)) * 100
-local default_start_blur_4_normal = (1 - (default_start_blur_4 / default_normal_scale)) * 100
+
+local default_start_blur_1_normal = (1 - (default_start_blur_1 / default_normal_scale)) * 100 -- default 42.86%
+local default_start_blur_2_normal = (1 - (default_start_blur_2 / default_normal_scale)) * 100 -- default 28.57%
+local default_start_blur_3_normal = (1 - (default_start_blur_3 / default_normal_scale)) * 100 -- default 14.29%
+local default_start_blur_4_normal = (1 - (default_start_blur_4 / default_normal_scale)) * 100 -- default  0%
+local default_force_normal = (1 - (default_force/ default_normal_scale)) * 100 -- -2.86%
+-- local default_force_slp_normal = (1 - (default_force_slp / default_normal_scale)) * 100 -- -14.30%
 
 --#endregion
 
@@ -179,19 +182,19 @@ function get_last_sleep()
 end
 
 -- get start_blur
-function get_blur_1()
+function get_start_blur_1()
 	return actor_status_sleep.start_blur_1 or 0
 end
 
-function get_blur_2()
+function get_start_blur_2()
 	return actor_status_sleep.start_blur_2 or 0
 end
 
-function get_blur_3()
+function get_start_blur_3()
 	return actor_status_sleep.start_blur_3 or 0
 end
 
-function get_blur_4()
+function get_start_blur_4()
 	return actor_status_sleep.start_blur_4 or 0
 end
 
@@ -299,6 +302,10 @@ function get_default_allow_sleep()
 end
 
 --#region Defaults normals
+
+function get_default_normal_scale()
+	return default_normal_scale
+end
 
 function get_default_in_hour_normal()
 	return default_in_hour_normal
@@ -415,8 +422,8 @@ function get_in_hour_normal()
 	return perc or -1
 end
 
-function get_blur_1_normal()
-	local blur = get_blur_1() or 1
+function get_start_blur_1_normal()
+	local blur = get_start_blur_1() or 1
 	local scale = get_sleep_normal_scale() or 1
 	local norm = (blur / scale) or 1
 	local perc = ((1 - norm) * 100) or 1
@@ -424,8 +431,8 @@ function get_blur_1_normal()
 	return perc or -1
 end
 
-function get_blur_2_normal()
-	local blur = get_blur_2() or 1
+function get_start_blur_2_normal()
+	local blur = get_start_blur_2() or 1
 	local scale = get_sleep_normal_scale() or 1
 	local norm = (blur / scale) or 1
 	local perc = ((1 - norm) * 100) or 1
@@ -433,8 +440,8 @@ function get_blur_2_normal()
 	return perc or -1
 end
 
-function get_blur_3_normal()
-	local blur = get_blur_3() or 1
+function get_start_blur_3_normal()
+	local blur = get_start_blur_3() or 1
 	local scale = get_sleep_normal_scale() or 1
 	local norm = (blur / scale) or 1
 	local perc = ((1 - norm) * 100) or 1
@@ -442,14 +449,18 @@ function get_blur_3_normal()
 	return perc or -1
 end
 
-function get_blur_4_normal()
-	local blur = get_blur_4() or 1
+function get_start_blur_4_normal()
+	local blur = get_start_blur_4() or 1
 	local scale = get_sleep_normal_scale() or 1
 	local norm = (blur / scale) or 1
 	local perc = ((1 - norm) * 100) or 1
 
 	return perc or -1
 end
+function get_force_normal()
+	return -1
+end
+
 --#endregion
 
 --- Amount the last_sleep% increases per in-game hour
@@ -497,38 +508,62 @@ end
         --]]
 
 --#region Original's
+
+local setter_error_msg = "Invalid Value: %s received bad parameter. Attempted Value = %s ; Value is nil or is less than 0 or is greater than force_slp (10001)"
+local function units_checker (func_name, param)
+	if type(param) ~= "number" or param < 0  or param > FORCE_SLP then 
+		callstack()
+		error(setter_error_msg, func_name, tostring(param))
+		return false
+	else 
+		return true
+	end
+end
+
 -- set last_sleep
 -- sets sleep value
 function set_last_sleep(new_last_sleep)
-	if not new_last_sleep or new_last_sleep < 0 then
-		return
-	end
+	if not units_checker("set_last_sleep", new_last_sleep) then return end
 	info("set_last_sleep called: old last_sleep = %s, new last_sleep = %s", actor_status_sleep.last_sleep, new_last_sleep)
 	actor_status_sleep.last_sleep = new_last_sleep
+
+	actor_status_sleep.test_blur()
 end
 
 function set_up_sleep(new_up_sleep)
+	if not units_checker("set_up_sleep", new_up_sleep) then return end
+	info("set_up_sleep called: old up_sleep = %s, new up_sleep = %s", actor_status_sleep.up_sleep, new_up_sleep)
 	actor_status_sleep.up_sleep = new_up_sleep
 end
 
 function set_in_hour(new_in_hour)
+	if not units_checker("set_in_hour", new_in_hour) then return end
+	info("set_in_hour called: old in_hour = %s, new in_hour = %s", actor_status_sleep.in_hour, new_in_hour)
 	actor_status_sleep.in_hour = new_in_hour
 end
 
 -- set start_blur
-function set_blur_1(new_start_blur_1)
+function set_start_blur_1(new_start_blur_1)
+	if not units_checker("set_start_blur_1", new_start_blur_1) then return end
+	info("set_start_blur_1 called: old start_blur_1 = %s, new start_blur_1 = %s", actor_status_sleep.start_blur_1, new_start_blur_1)
 	actor_status_sleep.start_blur_1 = new_start_blur_1
 end
 
-function set_blur_2(new_start_blur_2)
+function set_start_blur_2(new_start_blur_2)
+	if not units_checker("set_start_blur_2", new_start_blur_2) then return end
+	info("set_start_blur_2 called: old start_blur_2 = %s, new start_blur_2 = %s", actor_status_sleep.start_blur_2, new_start_blur_2)
 	actor_status_sleep.start_blur_2 = new_start_blur_2
 end
 
-function set_blur_3(new_start_blur_3)
+function set_start_blur_3(new_start_blur_3)
+	if not units_checker("set_start_blur_3", new_start_blur_3) then return end
+	info("set_start_blur_3 called: old start_blur_3 = %s, new start_blur_3 = %s", actor_status_sleep.start_blur_3, new_start_blur_3)
 	actor_status_sleep.start_blur_3 = new_start_blur_3
 end
 
-function set_blur_4(new_start_blur_4)
+function set_start_blur_4(new_start_blur_4)
+	if not units_checker("set_start_blur_4", new_start_blur_4) then return end
+	info("set_start_blur_4 called: old start_blur_4 = %s, new start_blur_4 = %s", actor_status_sleep.start_blur_4, new_start_blur_4)
 	actor_status_sleep.start_blur_4 = new_start_blur_4
 	-- set_sleep_normal_scale(new_start_blur_4)
 end
@@ -550,6 +585,8 @@ end
 
 -- set sleep check
 function set_sleep_chk(new_sleep_chk)
+	if not units_checker("set_sleep_chk", new_sleep_chk) then return end
+	info("set_sleep_chk called: old sleep_chk = %s, new sleep_chk = %s", actor_status_sleep.sleep_chk, new_sleep_chk)
 	actor_status_sleep.sleep_chk = new_sleep_chk
 end
 
@@ -557,7 +594,11 @@ end
 
 -- set how many units of sleep to increase every hour that passes
 function set_up_sleep_per_hr(new_up_sleep_per_hr)
+	if not units_checker("set_up_sleep_per_hr", new_up_sleep_per_hr) then return end
+	info("set_up_sleep_per_hr called: old up_sleep_per_hr = %s, new up_sleep_per_hr = %s", up_sleep_per_hr, new_up_sleep_per_hr)
+
 	up_sleep_per_hr = new_up_sleep_per_hr
+
 
 	-- also keep regular up_sleep up-to-date
 	--[[
@@ -567,6 +608,8 @@ function set_up_sleep_per_hr(new_up_sleep_per_hr)
     --]]
 	local slp_chk_per_hr = get_sleep_chk_per_hr() or 1
 	local new_up_sleep = (new_up_sleep_per_hr / slp_chk_per_hr)
+
+
 	set_up_sleep(new_up_sleep)
 end
 
@@ -579,10 +622,8 @@ end
 -- currently, everything uses *get_sleep_blur_4* for its scaling
 -- does nothing right now
 function set_sleep_normal_scale(new_scale)
-	-- printf("!set_sleep_normal_scale does nothing --- Set start_blur_4 to change the scale")
-	if new_scale == 0 or new_scale < 0 then
-		return
-	end
+	if not units_checker("set_sleep_normal_scale", new_scale) then return end
+	info("set_sleep_normal_scale called: old normal_scale = %s, new normal_scale = %s", normal_scale, new_scale)
 	normal_scale = new_scale
 end
 
@@ -591,6 +632,8 @@ end
 --- affects test_blur, specifically the 2nd parameter of set_pp_effector_factor.
 --- (last_sleep - start_blur_1) * itn_mul
 function set_itn_mul(new_itn_mul)
+	if not units_checker("set_itn_mul", new_itn_mul) then return end
+	info("set_itn_mul called: old itn_mul = %s, new itn_mul = %s", actor_status_sleep.itn_mul, new_itn_mul)
 	actor_status_sleep.itn_mul = new_itn_mul
 end
 
@@ -635,80 +678,86 @@ function set_eat_sleepiness_mult2(new_eat_sleepiness_mult2)
 	set_eat_sleepiness_mult1(new_mul)
 end
 
--- the functions that the mcm will interact with
+
 --#region normalized versions of above setters
 
 -- parameters are expected to be in % format
 -- i.e. 65, 22, ect.
--- so dont forget to convert to decimal pls
+-- so dont forget to convert to percent decimal pls
+
+local function number_checker(func_name, param)
+	if type(param) ~= "number" then
+		callstack()
+		error("Invalid Value: %s received bad parameter. Attempted Value = %s ; Value %s is nil or not a number", func_name, tostring(param), param)
+		return false
+	else
+		return true
+	end
+end
 
 function set_last_sleep_normal(new_last_sleep_norm)
-	if new_last_sleep_norm < 0.00 or new_last_sleep_norm > 100.00 then
-		return
-	end
-
-	local decimal = (new_last_sleep_norm / 100) or 1
-	decimal = 1 - decimal
-
-	local scale = get_sleep_normal_scale() or 1
-	local new_last_sleep = decimal * scale
-	set_last_sleep(new_last_sleep or 0)
+	if not number_checker("set_last_sleep_normal", new_last_sleep_norm) then return end
+	info("set_last_sleep_normal called: old last_sleep_normal = %s, new last_sleep_normal = %s", get_last_sleep_normal(), new_last_sleep_norm)
+	local new_last_sleep = convert_sleep_percent_to_raw(new_last_sleep_norm)
+	set_last_sleep(new_last_sleep)
 end
 
 function set_in_hour_normal(new_in_hour_normal)
-	if new_in_hour_normal < 0.01 then
-		return
-	end
-	local new_in_hour = (new_in_hour_normal / 100) * get_sleep_normal_scale()
+	if not number_checker("set_in_hour_normal", new_in_hour_normal) then return end
+	info("set_in_hour_normal called: old in_hour_normal = %s, new in_hour_normal = %s", get_in_hour_normal(), new_in_hour_normal)
+
+	local scale = get_sleep_normal_scale()
+	local new_in_hour = new_in_hour_normal * scale / 100
+
 	set_in_hour(new_in_hour)
 end
 
-function set_blur_1_normal(new_blur_1_normal)
-	-- if new_blur_1_normal < 1.00 then
-	-- 	return
-	-- end
-	local new_blur_1 = (1 - (new_blur_1_normal / 100)) * get_sleep_normal_scale()
-	set_blur_1(new_blur_1)
+
+
+--- set_start_blur_N_normal get special error check; can have negative values
+--- 
+function set_start_blur_1_normal(new_blur_1_normal)
+	if not number_checker("set_start_blur_1_normal", new_blur_1_normal) then return end
+	info("set_start_blur_1_normal called: old start_blur_1_normal = %s, new start_blur_1_normal = %s", get_start_blur_1_normal(), new_blur_1_normal)
+	local new_blur_1 = convert_sleep_percent_to_raw(new_blur_1_normal)
+	set_start_blur_1(new_blur_1)
 end
 
-function set_blur_2_normal(new_blur_2_normal)
-	-- if new_blur_2_normal < 2.00 then
-	-- 	return
-	-- end
-	local new_blur_2 = (1 - (new_blur_2_normal / 100)) * get_sleep_normal_scale()
-	set_blur_2(new_blur_2)
+function set_start_blur_2_normal(new_blur_2_normal)
+	if not number_checker("set_start_blur_2_normal", new_blur_2_normal) then return end
+	info("set_start_blur_2_normal called: old start_blur_2_normal = %s, new start_blur_2_normal = %s", get_start_blur_2_normal(), new_blur_2_normal)
+	local new_blur_2 = convert_sleep_percent_to_raw(new_blur_2_normal)
+	set_start_blur_2(new_blur_2)
 end
 
-function set_blur_3_normal(new_blur_3_normal)
-	-- if new_blur_3_normal < 3.00 then
-	-- 	return
-	-- end
-	local new_blur_3 = (1 - (new_blur_3_normal / 100)) * get_sleep_normal_scale()
-	set_blur_3(new_blur_3)
+function set_start_blur_3_normal(new_blur_3_normal)
+	if not number_checker("set_start_blur_3_normal", new_blur_3_normal) then return end
+	info("set_start_blur_3_normal called: old start_blur_3_normal = %s, new start_blur_3_normal = %s", get_start_blur_3_normal(), new_blur_3_normal)
+	local new_blur_3 = convert_sleep_percent_to_raw(new_blur_3_normal)
+	set_start_blur_3(new_blur_3)
 end
 
-function set_blur_4_normal(new_blur_4_normal)
-	-- if new_blur_4_normal < 4.00 then return end
-	local new_blur_4 = (1 - (new_blur_4_normal / 100)) * get_sleep_normal_scale()
-	set_blur_4(new_blur_4)
+function set_start_blur_4_normal(new_blur_4_normal)
+	if not number_checker("set_start_blur_4_normal", new_blur_4_normal) then return end
+	info("set_start_blur_4_normal called: old start_blur_4_normal = %s, new start_blur_4_normal = %s", get_start_blur_4_normal(), new_blur_4_normal)
+	local new_blur_4 = convert_sleep_percent_to_raw(new_blur_4_normal)
+	set_start_blur_4(new_blur_4)
 end
 
-function set_force_1_normal(new_force_1_normal)
-	if new_force_1_normal < 1.00 then
-		return
-	end
-	local new_force_1 = (1 - (new_force_1_normal / 100)) * get_sleep_normal_scale()
-	set_force_1(new_force_1)
+function set_force_normal(new_force_normal)
+	if not number_checker("set_force_normal", new_force_normal) then return end
+	info("set_force_normal called: old force_normal = %s, new force_normal = %s", get_force_normal(), new_force_normal)
+	local new_force = convert_sleep_percent_to_raw(new_force_normal)
+	set_force(new_force)
 end
 
-function set_force_2_normal(new_force_2_normal)
-	if new_force_2_normal < 1.00 then
-		return
-	end
-
-	local new_force_2 = (1 - (new_force_2_normal / 100)) * get_sleep_normal_scale()
-	set_force_slp(new_force_2)
-end
+--deprecated
+-- function set_force_slp_normal(new_force_slp_normal)
+-- 	if type(new_force_slp_normal) ~= "number" then callstack() error(setter_error_msg, "set_force_slp_normal", tostring(new_force_slp_normal)) return end
+-- 	warn("set_force_slp_normal is deprecated, and there is no alternative.")
+	-- local new_force_2 = convert_raw_to_percent_fixed(new_force_slp_normal)
+	-- set_force_slp(new_force_2)
+-- end
 
 --#endregion
 
@@ -719,23 +768,24 @@ end
 -- new functions
 
 function set_allow_sleep_units(new_allow_sleep)
+	if not units_checker("set_allow_sleep_units", new_allow_sleep) then return end
+	info("set_allow_sleep_units called: old allow_sleep_units = %s, new allow_sleep_units = %s", get_allow_sleep(), new_allow_sleep)
 	allow_sleep_units = new_allow_sleep or 0
 end
 
-function set_allow_sleep_normal(new_allow_sleep)
-	if new_allow_sleep < 0.00 or new_allow_sleep > 100.00 then
-		return
-	end
+function set_allow_sleep_normal(new_allow_sleep_norm)
+	if not number_checker("set_allow_sleep_normal", new_allow_sleep_norm) then return end
+	info("set_allow_sleep_normal called: old allow_sleep_normal = %s, new allow_sleep_normal = %s", get_allow_sleep_normal(), new_allow_sleep_norm)
 
-	local dec = (1 - (new_allow_sleep / 100))
 	local scale = get_sleep_normal_scale()
-	local units = dec * scale
-	set_allow_sleep_units(units)
+	local new_allow_sleep = (1 - (new_allow_sleep_norm/100))*scale
+
+	set_allow_sleep_units(new_allow_sleep)
 end
 
 function set_up_sleep_per_hr_normal(new_norm)
-	-- if not new_norm or new_norm < 0 then return end
-	up_sleep_per_hr_normal = new_norm
+	if not number_checker("set_up_sleep_per_hr_normal", new_norm) then return end
+	info("set_up_sleep_per_hr_normal called: old up_sleep_per_hr_normal = %s, new up_sleep_per_hr_normal = %s", get_up_sleep_per_hr_normal(), new_norm)
 
 	local decimal = (new_norm / 100)
 

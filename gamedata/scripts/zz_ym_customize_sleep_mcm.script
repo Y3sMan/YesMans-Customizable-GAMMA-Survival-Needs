@@ -68,19 +68,19 @@ settings = {
         min = 0, max = 100, default = defaults["in_hour_normal"], increments = 0.01, callback={function(v) sleep_script.set_in_hour_normal(v) end}, getter=sleep_script.gt_in_hour_normal
     },
     ["start_blur_1"] = {
-        min = 0, max = 100, default = defaults["start_blur_1_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_1_normal(v) end}, getter=sleep_script.get_start_blur_1_normal
+        min = -15, max = 100, default = defaults["start_blur_1_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_1_normal(v) end}, getter=sleep_script.get_start_blur_1_normal
     },
     ["start_blur_2"] = {
-        min = 0, max = 100, default = defaults["start_blur_2_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_2_normal(v) end}, getter=sleep_script.get_start_blur_2_normal
+        min = -15, max = 100, default = defaults["start_blur_2_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_2_normal(v) end}, getter=sleep_script.get_start_blur_2_normal
     },
     ["start_blur_3"] = {
-        min = 0, max = 100, default = defaults["start_blur_3_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_3_normal(v) end}, getter=sleep_script.get_start_blur_3_normal
+        min = -15, max = 100, default = defaults["start_blur_3_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_3_normal(v) end}, getter=sleep_script.get_start_blur_3_normal
     },
     ["start_blur_4"] = {
-        min = 0, max = 100, default = defaults["start_blur_4_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_4_normal(v) end}, getter=sleep_script.get_start_blur_4_normal
+        min = -15, max = 100, default = defaults["start_blur_4_normal"], increments = 0.01, callback={function(v) sleep_script.set_start_blur_4_normal(v) end}, getter=sleep_script.get_start_blur_4_normal
     },
     ["force"] = {
-        min = -100, max = 100, default = defaults["force_normal"], increments = 1.00, callback={function(v) sleep_script.set_force_normal(v) end}, getter=sleep_script.get_force_normal
+        min = -15, max = 100, default = defaults["force_normal"], increments = 1.00, callback={function(v) sleep_script.set_force_normal(v) end}, getter=sleep_script.get_force_normal
     },
     --["force_slp"] = {
         --min = -100, max = 100, default = defaults["force_slp_normal"], increments = 1.00, callback={function(v) sleep_script.set_force_slp_normal(v) end}
@@ -89,7 +89,7 @@ settings = {
         min = 0, max = 100, default = defaults["up_sleep_per_hr_normal"], increments = 0.01, callback={function(v) sleep_script.set_up_sleep_per_hr_normal(v) end}, getter=sleep_script.get_up_sleep_per_hr_normal
     },
     ["allow_sleep"] = {
-        min = 0, max = 100, default = defaults["allow_sleep_normal"], increments = 0.01, callback={function(v) sleep_script.set_allow_sleep_normal(v) end}, getter=sleep_script.get_allow_sleep_normal
+        min = -15, max = 100, default = defaults["allow_sleep_normal"], increments = 0.01, callback={function(v) sleep_script.set_allow_sleep_normal(v) end}, getter=sleep_script.get_allow_sleep_normal
     },
     -- ["percent0"] = {
     --     min = 0, max = 10001, default = defaults["percent0"], increments = 1, callback={function(v) sleep_script.set_percent0(v) update_mk_patches() end}
